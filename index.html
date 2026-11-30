@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F2EE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="אורי זוהר" />
+  <title>אורי זוהר · Barber Studio</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@400;500;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="profileBtn" aria-label="פרופיל"></button>
+    <div class="wordmark" aria-label="אורי זוהר">
+      <span class="wordmark-he">אורי זוהר</span>
+      <span class="wordmark-en">ORI ZOHAR</span>
+    </div>
+    <button class="icon-btn" id="shareBtn" aria-label="שיתוף"></button>
+  </header>
+
+  <main id="app">
+    <!-- כרטיס פתיחה -->
+    <section class="hero" aria-label="אורי זוהר">
+      <div class="hero-status" id="openStatus"></div>
+      <div class="hero-mark">
+        <div class="monogram"><span>O</span><i></i><span>Z</span></div>
+        <div class="hero-name">ORI ZOHAR</div>
+        <div class="hero-sub">BARBER&nbsp;&nbsp;STUDIO</div>
+      </div>
+      <button class="hero-next" id="nextSlotBtn">
+        <span class="hero-next-label">התור הפנוי הקרוב</span>
+        <span class="hero-next-value" id="nextSlotText">—</span>
+        <span class="hero-next-arrow" data-icon="arrowL" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <!-- ברכה -->
+    <section class="greet">
+      <div>
+        <p class="greet-hello" id="greetHello"></p>
+        <p class="greet-sub" id="greetSub"></p>
+      </div>
+      <button class="btn btn-dark" id="loginBtn">התחברות</button>
+    </section>
+
+    <!-- תור קרוב של המשתמש -->
+    <section id="upcomingWrap"></section>
+
+    <!-- פעולות מהירות -->
+    <section class="quick" aria-label="פעולות מהירות">
+      <button class="quick-item" data-action="book"><span class="quick-ic" data-icon="calendarPlus"></span>הזמנת תור</button>
+      <button class="quick-item" data-action="fast"><span class="quick-ic" data-icon="bolt"></span>תור מהיר</button>
+      <button class="quick-item" data-action="mine"><span class="quick-ic" data-icon="list"></span>התורים שלי</button>
+      <button class="quick-item" data-action="waze"><span class="quick-ic" data-icon="pin"></span>ניווט</button>
+    </section>
+
+    <!-- שירותים -->
+    <section class="block">
+      <div class="block-head">
+        <h2>שירותים ומחירים</h2>
+        <button class="link" data-action="book">להזמנה</button>
+      </div>
+      <ul class="services" id="servicesList"></ul>
+    </section>
+
+    <!-- גלריה -->
+    <section class="block">
+      <div class="block-head">
+        <h2>מהכיסא שלנו</h2>
+        <span class="block-note">תספורות אחרונות</span>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- אודות + שעות -->
+    <section class="block">
+      <div class="info-card">
+        <div class="info-tabs" role="tablist">
+          <button class="info-tab is-active" data-tab="hours" role="tab">שעות פעילות</button>
+          <button class="info-tab" data-tab="about" role="tab">על הסטודיו</button>
+        </div>
+        <div class="info-panel" id="infoPanel"></div>
+      </div>
+    </section>
+
+    <!-- יצירת קשר -->
+    <section class="block">
+      <div class="contact">
+        <div class="contact-top">
+          <span class="contact-pin" data-icon="pin"></span>
+          <div>
+            <p class="contact-title">איפה אנחנו</p>
+            <p class="contact-addr" id="addressText"></p>
+          </div>
+        </div>
+        <div class="contact-actions">
+          <a class="chip" id="wazeLink" target="_blank" rel="noopener"><span data-icon="nav"></span>Waze</a>
+          <a class="chip" id="waLink" target="_blank" rel="noopener"><span data-icon="chat"></span>וואטסאפ</a>
+          <a class="chip" id="phoneLink"><span data-icon="phone"></span>חיוג</a>
+          <a class="chip" id="igLink" target="_blank" rel="noopener"><span data-icon="camera"></span>אינסטגרם</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">ORI ZOHAR · BARBER STUDIO</footer>
+  </main>
+
+  <!-- סרגל ניווט תחתון -->
+  <nav class="dock" aria-label="ניווט ראשי">
+    <button class="dock-item is-active" data-action="home"><span data-icon="home"></span><em>בית</em></button>
+    <button class="dock-item" data-action="mine"><span data-icon="list"></span><em>התורים</em></button>
+    <button class="dock-cta" data-action="book" aria-label="הזמנת תור"><span data-icon="scissors"></span></button>
+    <button class="dock-item" data-action="hours"><span data-icon="clock"></span><em>שעות</em></button>
+    <button class="dock-item" data-action="menu"><span data-icon="menu"></span><em>עוד</em></button>
+  </nav>
+
+  <!-- שכבת חלונות -->
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-grab"></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
