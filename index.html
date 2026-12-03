@@ -45,6 +45,10 @@
 
     <section class="shop shop-tiles">
       <button class="book-big" data-action="book"><span data-icon="scissors"></span>קביעת תור</button>
+      <div class="stories-block">
+        <h2 class="stories-title">קולקציית התספורות שלנו</h2>
+        <div class="stories-row" id="storiesRow"></div>
+      </div>
       <div class="tiles">
         <button class="tile" data-action="hours"><span data-icon="clock"></span>שעות</button>
         <a class="tile" id="wazeLink" target="_blank" rel="noopener"><span data-icon="pin"></span>ניווט</a>
@@ -111,6 +115,19 @@
     <div class="page-progress" id="pageProgress"><i></i></div>
     <div class="page-body" id="pageBody"></div>
     <div class="page-foot" id="pageFoot"></div>
+  </div>
+
+  <div class="sv" id="sv" role="dialog" aria-modal="true" aria-label="קולקציית התספורות שלנו" hidden>
+    <div class="sv-bars" id="svBars"></div>
+    <div class="sv-top">
+      <span class="sv-who"><span class="oz-badge">OZ</span><b>אורי זוהר</b><small id="svTitle"></small></span>
+      <button class="sv-btn" id="svMute" aria-label="קול"><span data-icon="sound"></span></button>
+      <button class="sv-btn" id="svClose" aria-label="סגירה"><span data-icon="close"></span></button>
+    </div>
+    <video class="sv-video" id="svVideo" playsinline preload="auto"></video>
+    <button class="sv-tap sv-prev" id="svPrev" aria-label="הקודם"></button>
+    <button class="sv-tap sv-next" id="svNext" aria-label="הבא"></button>
+    <button class="sv-book" id="svBook">קביעת תור</button>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -42,6 +42,8 @@
     ig: P('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-width="2.4"/>'),
     wa: P('<path d="M4.5 19.5l1.2-3.8A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.8c.2 2.8 2.6 5.4 5.8 6l1-1.4-1.8-1-.9.8c-1-.4-2-1.4-2.4-2.4l.8-.9-1-1.8z" stroke-width="1.2"/>'),
     phone: P('<path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>'),
+    sound: P('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),
+    mute: P('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>'),
     pin: P('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
   };
   const ART = [
@@ -525,6 +527,72 @@
     $('#igLink').href = links_.ig();
   }
 
+  /* ---------------- stories ---------------- */
+  const SV = { i: 0, muted: false, raf: 0 };
+  function renderStories() {
+    const row = $('#storiesRow'); const list = S.stories || [];
+    if (!list.length) {
+      row.innerHTML = [0, 1, 2, 3].map(() => `<button class="story-dot is-soon" data-soon><span class="story-ring"><span class="story-face"><span class="oz-badge">OZ</span></span></span><small>בקרוב</small></button>`).join('');
+      $$('[data-soon]', row).forEach((b) => b.addEventListener('click', () => toast('הסרטונים יעלו בקרוב')));
+      return;
+    }
+    row.innerHTML = list.map((v, i) => `<button class="story-dot" data-story="${i}" aria-label="${esc(v.title || `סרטון ${i + 1}`)}">
+        <span class="story-ring"><span class="story-face">${v.poster ? `<img src="${esc(v.poster)}" alt="" loading="lazy">` : `<video src="${esc(v.src)}#t=0.5" muted playsinline preload="metadata"></video>`}</span></span>
+        <small>${esc(v.title || '')}</small></button>`).join('');
+    $$('[data-story]', row).forEach((b) => b.addEventListener('click', () => openStory(+b.dataset.story)));
+  }
+  function openStory(i) {
+    const sv = $('#sv'); const list = S.stories;
+    $('#svBars').innerHTML = list.map(() => '<i><b></b></i>').join('');
+    sv.hidden = false; document.body.classList.add('is-locked');
+    requestAnimationFrame(() => sv.classList.add('is-open'));
+    showStory(i);
+  }
+  function showStory(i) {
+    const list = S.stories; const v = $('#svVideo');
+    if (i < 0) i = 0;
+    if (i >= list.length) { closeStory(); return; }
+    SV.i = i;
+    $$('#svBars i').forEach((bar, k) => { $('b', bar).style.width = k < i ? '100%' : '0%'; });
+    $('#svTitle').textContent = list[i].title || '';
+    $$('.story-dot')[i]?.classList.add('is-seen');
+    v.src = list[i].src; v.muted = SV.muted; v.currentTime = 0;
+    v.play().catch(() => { v.muted = SV.muted = true; paintMute(); v.play().catch(() => {}); });
+    paintMute();
+    cancelAnimationFrame(SV.raf);
+    const tick = () => { const bar = $$('#svBars i b')[SV.i]; if (bar && v.duration) bar.style.width = `${(v.currentTime / v.duration) * 100}%`; SV.raf = requestAnimationFrame(tick); };
+    tick();
+  }
+  function closeStory() {
+    const sv = $('#sv'); const v = $('#svVideo');
+    cancelAnimationFrame(SV.raf); v.pause(); sv.classList.remove('is-open');
+    document.body.classList.remove('is-locked');
+    setTimeout(() => { sv.hidden = true; v.removeAttribute('src'); v.load(); }, 250);
+  }
+  function paintMute() { const b = $('#svMute'); b.innerHTML = `<span data-icon="${SV.muted ? 'mute' : 'sound'}"></span>`; paintIcons(b); }
+  {
+    const v = $('#svVideo');
+    v.addEventListener('ended', () => showStory(SV.i + 1));
+    $('#svNext').addEventListener('click', () => showStory(SV.i + 1));
+    $('#svPrev').addEventListener('click', () => showStory(SV.i - 1));
+    $('#svClose').addEventListener('click', closeStory);
+    $('#svMute').addEventListener('click', () => { SV.muted = !SV.muted; v.muted = SV.muted; paintMute(); });
+    $('#svBook').addEventListener('click', () => { closeStory(); startBooking(); });
+    // hold to pause
+    let holdT; const hold = (on) => { if (on) { holdT = setTimeout(() => v.pause(), 180); } else { clearTimeout(holdT); if (v.paused && !$('#sv').hidden) v.play().catch(() => {}); } };
+    $$('.sv-tap').forEach((el) => { el.addEventListener('pointerdown', () => hold(true)); el.addEventListener('pointerup', () => hold(false)); el.addEventListener('pointercancel', () => hold(false)); });
+    // swipe down to close
+    let y0 = null; const sv = $('#sv');
+    sv.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+    sv.addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) closeStory(); y0 = null; });
+    document.addEventListener('keydown', (e) => {
+      if ($('#sv').hidden) return;
+      if (e.key === 'Escape') closeStory();
+      if (e.key === 'ArrowLeft') showStory(SV.i + 1);
+      if (e.key === 'ArrowRight') showStory(SV.i - 1);
+    });
+  }
+
   /* ---------------- wiring ---------------- */
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
@@ -534,6 +602,7 @@
   $('#profileBtn').addEventListener('click', showLogin);
 
   renderStatic();
+  renderStories();
   renderHome();
   paintIcons();
   setInterval(renderHome, 60_000);
