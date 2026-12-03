@@ -1,18 +1,21 @@
 :root {
-  --bg: #F4F2EE;
-  --paper: #FBFAF7;
-  --ink: #141414;
-  --ink-2: #2A2826;
-  --muted: #7A746C;
-  --line: #E2DDD5;
-  --sand: #CFC5B8;
-  --sand-deep: #A99D8E;
-  --sand-soft: #E9E3DA;
-  --ok: #7FB08E;
-  --warn: #D98C72;
+  --bg: #F4EDDF;
+  --paper: #FFFaF0;
+  --ink: #1A2440;
+  --ink-2: #26345C;
+  --muted: #6E675E;
+  --line: #E0D4BE;
+  --sand: #E8D3A4;
+  --sand-deep: #B58C4C;
+  --sand-soft: #EFE3C8;
+  --red: #B91F2C;
+  --red-deep: #8E1620;
+  --ok: #6FBF8A;
+  --warn: #E58C7A;
+  --stripes: repeating-linear-gradient(-45deg, var(--red) 0 12px, #FFF8EC 12px 24px, var(--ink) 24px 36px, #FFF8EC 36px 48px);
 
   --f-body: 'Assistant', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-serif: 'Frank Ruhl Libre', 'Times New Roman', serif;
+  --f-serif: 'Suez One', 'Frank Ruhl Libre', Georgia, serif;
 
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -393,3 +396,87 @@ main { max-width: 620px; margin: 0 auto; padding: 0 var(--g) calc(var(--safe-b) 
   .bookbar { padding-inline: max(12px, calc(50% - 310px)); }
 }
 button.ticket-main { width: 100%; }
+
+/* =========================================================
+   CLASSIC BARBERSHOP LAYER
+   navy shop front, red/white/blue stripes, brass details,
+   price list as a framed sign board
+   ========================================================= */
+.awning { height: 10px; margin: calc((var(--safe-t) + 14px) * -1) calc(var(--g) * -1) 14px; background: var(--stripes); padding-top: var(--safe-t); }
+.top { background: var(--ink); background-image: radial-gradient(120% 80% at 80% 0%, #2A3968 0%, transparent 60%); }
+.brand { font-size: 21px; }
+.brand i { background: var(--red); box-shadow: 0 0 0 2px var(--sand); }
+
+.intro { padding: 34px 0 34px; padding-inline-end: 84px; }
+.intro-kicker { color: var(--sand); font-size: 14px; letter-spacing: 0; }
+.intro-kicker::before { background: var(--red); height: 3px; width: 24px; }
+.intro-title {
+  font-weight: 400; color: #FFF8EC; letter-spacing: 0;
+  font-size: clamp(66px, 21vw, 118px); line-height: .92;
+  text-shadow: 3px 3px 0 var(--red), 6px 6px 0 rgba(0,0,0,.25);
+}
+.intro-line { color: rgba(255,248,236,.78); }
+
+/* barber pole */
+.pole { position: absolute; left: 0; top: 26px; bottom: 30px; width: 46px; display: flex; flex-direction: column; align-items: center; }
+.pole-cap { width: 46px; height: 18px; border-radius: 10px 10px 4px 4px; background: linear-gradient(90deg, #8A6A33, #F1DBA6 45%, #9C7A3E); flex: none; }
+.pole-cap:last-child { border-radius: 4px 4px 10px 10px; }
+.pole-glass {
+  flex: 1; width: 34px; overflow: hidden; position: relative;
+  border-inline: 1px solid rgba(255,255,255,.25); background: #FFF8EC;
+}
+.pole-glass i {
+  position: absolute; inset: -60px 0 0; background: var(--stripes); background-size: 100% 68px;
+  animation: pole 2.4s linear infinite;
+}
+.pole-glass::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(255,255,255,.35) 40%, transparent 55%, rgba(0,0,0,.3)); }
+@keyframes pole { to { transform: translateY(68px); } }
+
+.pulse { border-top: 1px solid rgba(232,211,164,.25); }
+.pulse-cell + .pulse-cell { border-inline-start-color: rgba(232,211,164,.25); }
+.pulse-label { color: var(--sand); opacity: .75; }
+
+/* section heads: title + tricolour rule */
+.sec-num { display: none; }
+.sec-head { border-bottom: 0; padding-bottom: 12px; position: relative; }
+.sec-head::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 6px; background: var(--stripes); background-size: 34px 34px; border-radius: 3px; }
+.sec-head h2 { font-size: 32px; color: var(--ink); }
+
+/* price list as a sign board */
+#sec-services .prices {
+  margin-top: 18px; background: var(--ink); color: #FFF8EC; border-radius: 10px; padding: 6px 20px;
+  border: 3px solid var(--sand-deep); box-shadow: 0 0 0 5px var(--ink), 0 12px 28px rgba(26,36,64,.28);
+}
+#sec-services .price { border-bottom: 1px solid rgba(232,211,164,.22); }
+#sec-services li:last-child .price { border-bottom: 0; }
+#sec-services .price-name { font-family: var(--f-serif); font-weight: 400; font-size: 21px; }
+#sec-services .price-dots { border-bottom-color: var(--sand-deep); }
+#sec-services .price-num { color: var(--sand); font-size: 28px; }
+#sec-services .price-meta { color: rgba(255,248,236,.62); }
+#sec-services .price:hover { color: #FFF8EC; }
+.sec-hint { margin-top: 18px; }
+
+.ticket { box-shadow: 0 6px 18px rgba(26,36,64,.15); }
+.work { border-radius: 8px; background: var(--ink); }
+.wd { border-radius: 8px; }
+.wd.is-today { background: var(--red); border-color: var(--red); }
+.wd.is-today span { color: #FFF8EC; }
+.quote::before { color: var(--red); }
+.quote p { font-family: var(--f-body); font-size: 21px; font-weight: 600; }
+.addr { font-size: 26px; color: var(--ink); }
+.row [data-icon] { color: var(--red); }
+
+.bookbar-cta { background: var(--red); box-shadow: inset 0 -3px 0 var(--red-deep); }
+.bookbar-cta .cta-arrow { color: #FFF8EC; }
+.bookbar-cta small { color: rgba(255,248,236,.8); }
+.bookbar-mine { border-color: var(--ink); color: var(--ink); }
+.badge { background: var(--red); color: #fff; }
+.btn-dark { background: var(--red); }
+.choice.is-on .choice-radio { border-color: var(--red); }
+.choice.is-on .choice-radio::after { background: var(--red); }
+.cal-d.is-on, .slot.is-on { background: var(--red); border-color: var(--red); }
+.page-progress i { background: var(--red); }
+.menu { background: var(--ink); }
+.menu-link small { color: var(--red); }
+
+@media (prefers-reduced-motion: reduce) { .pole-glass i { animation: none; } }
