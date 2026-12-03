@@ -4,6 +4,26 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+  /* ---------------- splash ---------------- */
+  (() => {
+    const sp = $('#splash'); if (!sp) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const imgs = $$('img', sp);
+    const ready = Promise.race([
+      Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })))),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]);
+    let ended = false;
+    const end = () => { if (ended) return; ended = true; sp.classList.add('is-done'); setTimeout(() => { sp.hidden = true; }, 600); };
+    ready.then(() => {
+      sp.classList.add('go');
+      const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
+      Promise.all([pageLoaded, new Promise((r) => setTimeout(r, reduce ? 700 : 2400))]).then(end);
+    });
+    sp.addEventListener('click', end);
+    setTimeout(end, 6000);
+  })();
+
   /* ---------------- icons ---------------- */
   const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICONS = {
