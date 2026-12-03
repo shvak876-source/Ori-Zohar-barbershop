@@ -7,14 +7,14 @@ window.SHOP = {
   nameEn: 'ORI ZOHAR',
   tagline: 'Barber Studio',
   about:
-    'סטודיו לעיצוב שיער וזקן לגברים. כל תספורת מתחילה בשיחה קצרה, ממשיכה בעבודה מדויקת ונגמרת רק כשאתה מרוצה מהמראה. בלי לחץ, בלי פס ייצור.',
+    'סטודיו לתספורות גברים. כל תספורת מתחילה בשיחה קצרה, ממשיכה בעבודה מדויקת ונגמרת רק כשאתה מרוצה מהמראה. בלי לחץ, בלי פס ייצור.',
 
   // TODO: להחליף בפרטים האמיתיים
   phone: '050-000-0000',
   whatsapp: '972500000000',
   instagram: 'ori.zohar.barber',
-  address: 'רחוב הדוגמה 1, תל אביב',
-  wazeQuery: 'רחוב הדוגמה 1 תל אביב',
+  address: 'רחוב הר גילה 22',
+  wazeQuery: 'הר גילה 22',
 
   // שעות פעילות לפי יום (0 = ראשון ... 6 = שבת). null = סגור
   hours: {
@@ -31,11 +31,8 @@ window.SHOP = {
   bookingDaysAhead: 21,
 
   services: [
-    { id: 'cut', name: 'תספורת גבר', desc: 'כולל חפיפה ועיצוב', minutes: 30, price: 70 },
-    { id: 'fade', name: 'פייד מדויק', desc: 'סקין / לואו / מיד פייד', minutes: 45, price: 80 },
-    { id: 'beard', name: 'עיצוב זקן', desc: 'קווים, מכונה ותער', minutes: 30, price: 40 },
-    { id: 'combo', name: 'תספורת + זקן', desc: 'החבילה המלאה', minutes: 60, price: 100 },
-    { id: 'kid', name: 'תספורת ילד', desc: 'עד גיל 12', minutes: 30, price: 50 },
+    { id: 'cut', name: 'תספורת', desc: 'כולל חפיפה ועיצוב', minutes: 30, price: 70 },
+    { id: 'cut-scissors', name: 'תספורת גזירות', desc: 'עבודת מספריים ועיצוב', minutes: 30, price: 80 },
   ],
 
   // תמונות לגלריה: לשים קבצים בתיקייה assets/gallery ולכתוב כאן את הנתיב.
@@ -44,7 +41,7 @@ window.SHOP = {
     { title: 'סקין פייד', src: '' },
     { title: 'קרופ טקסטורה', src: '' },
     { title: 'קלאסי צד', src: '' },
-    { title: 'זקן מעוצב', src: '' },
+    { title: 'עבודת מספריים', src: '' },
     { title: 'באז קאט', src: '' },
   ],
 
