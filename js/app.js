@@ -482,6 +482,12 @@
         <figcaption>${esc(g.title)}</figcaption>
       </figure>`).join('');
     $('#shopAddr').textContent = S.address;
+    $('#shopPhone').textContent = S.phone;
+    const card = $('#bcard');
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('[data-action]')) return;
+      const on = card.classList.toggle('is-flipped'); card.setAttribute('aria-pressed', on);
+    });
     $('#wazeLink').href = links_.waze();
     $('#waLink').href = links_.wa();
     $('#phoneLink').href = links_.tel();

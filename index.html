@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -23,33 +23,30 @@
   </header>
 
   <main id="app">
-    <!-- the sign from the shop wall -->
-    <section class="sign" aria-label="Ori Zohar · More than barbershop">
-      <svg class="oz" viewBox="125 168 880 405" role="img" aria-label="Ori Zohar · More than barbershop">
-        <g fill="#F4F4F2" direction="ltr" font-family="'Libre Baskerville', 'Times New Roman', serif" font-weight="700">
-          <rect x="140" y="404" width="135" height="9"/>
-          <rect x="742" y="313" width="243" height="9"/>
-          <text x="312.6" y="364" font-size="236">O</text>
-          <text x="516.4" y="474" font-size="262.7">Z</text>
-          <text x="568" y="219" font-size="50">ORI</text>
-          <text x="289" y="474" font-size="50">ZOHAR</text>
-          <text x="140.4" y="556" font-size="52.5">MORE THAN BARBERSHOP</text>
-        </g>
-      </svg>
+    <!-- hero: the shop, with Ori's card leaning on it. tap the card to flip it -->
+    <section class="hero">
+      <img class="hero-shop" src="assets/shop.jpg" alt="המספרה של אורי זוהר: כיסא ברבר שחור, מראה עגולה וקיר השלט">
+      <button class="bcard" id="bcard" aria-label="כרטיס הביקור של אורי זוהר. לחיצה הופכת אותו" aria-pressed="false">
+        <span class="bcard-in">
+          <span class="bcard-face bcard-front"><img src="assets/logo-card.jpg" alt="OZ · Ori Zohar · More than barbershop"></span>
+          <span class="bcard-face bcard-back">
+            <span class="bcard-mark">OZ</span>
+            <span class="bcard-lines">
+              <b id="shopAddr"></b>
+              <span id="shopStatus"></span>
+              <span id="shopPhone" dir="ltr"></span>
+            </span>
+            <span class="bcard-cta" data-action="book">לקביעת תור</span>
+          </span>
+        </span>
+      </button>
+      <span class="bcard-hint" aria-hidden="true">לחצו על הכרטיס להפוך אותו</span>
     </section>
 
     <section class="hello" id="hello"></section>
     <section class="ticket" id="ticket" hidden></section>
 
-    <section class="shop">
-      <figure class="shop-photo">
-        <img src="assets/shop.jpg" alt="המספרה של אורי זוהר: כיסא ברבר שחור, מראה עגולה וקיר השלט" loading="lazy">
-        <figcaption>
-          <b>המספרה</b>
-          <span id="shopAddr"></span>
-          <span class="shop-status" id="shopStatus"></span>
-        </figcaption>
-      </figure>
+    <section class="shop shop-tiles">
       <div class="tiles">
         <button class="tile" data-action="hours"><span data-icon="clock"></span>שעות</button>
         <a class="tile" id="wazeLink" target="_blank" rel="noopener"><span data-icon="pin"></span>ניווט</a>
