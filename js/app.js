@@ -498,10 +498,26 @@
         <strong>${priceText(s)}</strong><span data-icon="arrowL"></span>
       </button>`).join('');
     $$('#servicesList [data-svc]').forEach((el) => el.addEventListener('click', () => startBooking({ service: el.dataset.svc, step: 2 })));
-    $('#gallery').innerHTML = S.gallery.map((g, i) => `
-      <figure class="work">
-        ${g.src ? `<img src="${esc(g.src)}" alt="${esc(g.title)}" loading="lazy">` : `<div class="work-art">${ART[i % ART.length]}</div>`}
-      </figure>`).join('');
+    const gal = $('#gallery');
+    const limit = S.galleryVisible || 5;
+    const many = S.gallery.length > limit;
+    const shown = many ? limit - 1 : S.gallery.length; // keep the last spot for the plus tile
+    const fig = (g, i, extra = '') => `
+      <figure class="work${extra}">
+        ${g.src ? `<img src="${esc(g.src)}" alt="${esc(g.title || 'עבודה של אורי')}" loading="lazy">` : `<div class="work-art">${ART[i % ART.length]}</div>`}
+      </figure>`;
+    gal.innerHTML = S.gallery.map((g, i) => fig(g, i, i >= shown ? ' is-more' : '')).join('')
+      + (many ? `<button class="work work-plus" id="galleryMore" aria-label="עוד ${S.gallery.length - shown} תמונות">
+          ${S.gallery[shown].src ? `<img src="${esc(S.gallery[shown].src)}" alt="" loading="lazy">` : ''}
+          <span dir="ltr">+${S.gallery.length - shown}</span></button>` : '');
+    if (many) $('#galleryMore').addEventListener('click', (e) => { gal.classList.add('is-open'); e.currentTarget.remove(); });
+
+    const mq = encodeURIComponent(S.mapQuery || S.address);
+    $('#mapFrame').src = `https://maps.google.com/maps?q=${mq}&z=16&hl=iw&output=embed`;
+    $('#mapAddr').textContent = S.address;
+    if (S.directions) { $('#mapText').textContent = S.directions; $('#mapText').hidden = false; }
+    $('#mapWaze').href = links_.waze();
+    $('#mapGoogle').href = `https://www.google.com/maps/dir/?api=1&destination=${mq}`;
     $('#shopAddr').textContent = S.address;
     $('#wazeLink').href = links_.waze();
     $('#waLink').href = links_.wa();
