@@ -70,9 +70,9 @@ main { max-width: 560px; margin: 0 auto; padding: 0 var(--g) calc(var(--safe-b) 
   background:
     linear-gradient(180deg, rgba(255,255,255,.06), transparent 30%, rgba(0,0,0,.25)),
     repeating-linear-gradient(90deg, #121212 0 7px, #1E1E1E 7px 9px, #0B0B0B 9px 10px);
-  aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 6%;
+  aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 7% 6%;
 }
-.sign svg { width: 100%; height: auto; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.sign svg { direction: ltr; width: 100%; height: auto; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.55)) drop-shadow(3px 6px 6px rgba(0,0,0,.5)); }
 
 /* ---------------- hello ---------------- */
 .hello { padding: 34px 4px 0; }
