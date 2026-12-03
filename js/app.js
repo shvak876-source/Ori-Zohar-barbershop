@@ -501,12 +501,6 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); closePage(); } });
   $('#profileBtn').addEventListener('click', showLogin);
-  $('#shareBtn').addEventListener('click', async () => {
-    try {
-      if (navigator.share) await navigator.share({ title: S.name, text: `${S.name} · מספרה לגברים`, url: location.href });
-      else { await navigator.clipboard.writeText(location.href); toast('הקישור הועתק'); }
-    } catch { /* cancelled */ }
-  });
 
   renderStatic();
   renderHome();
