@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#1A2440" />
+  <meta name="theme-color" content="#F5F5F4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="אורי זוהר" />
   <title>אורי זוהר · מספרה לגברים</title>
   <link rel="manifest" href="manifest.webmanifest" />
@@ -13,116 +13,79 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Suez+One&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- ===== ראש כהה ===== -->
-  <section class="top">
-  <div class="awning" aria-hidden="true"></div>
-    <header class="nav">
-      <a class="brand" href="#" data-action="home">אורי זוהר<i></i></a>
-      <div class="nav-actions">
-        <button class="nav-user" id="profileBtn">התחברות</button>
-        <button class="nav-burger" data-action="menu" aria-label="תפריט"><i></i><i></i></button>
-      </div>
-    </header>
-
-    <div class="intro">
-      <p class="intro-kicker">מספרה לגברים · Barber Shop</p>
-      <h1 class="intro-title">אורי<br>זוהר.</h1>
-      <p class="intro-line">תספורת שנראית טוב גם שבוע אחרי.</p>
-      <div class="pole" aria-hidden="true">
-        <span class="pole-cap"></span><span class="pole-glass"><i></i></span><span class="pole-cap"></span>
-      </div>
-    </div>
-
-    <div class="pulse">
-      <div class="pulse-cell">
-        <span class="pulse-label">עכשיו</span>
-        <span class="pulse-value" id="openStatus"></span>
-      </div>
-      <button class="pulse-cell" id="nextSlotBtn">
-        <span class="pulse-label">תור פנוי קרוב</span>
-        <span class="pulse-value"><span id="nextSlotText">—</span> <span class="pulse-go" data-icon="arrowL"></span></span>
-      </button>
-    </div>
-  </section>
+  <header class="nav">
+    <button class="nav-user" id="profileBtn" aria-label="התחברות"><span data-icon="user"></span></button>
+    <a class="wordmark" href="#" data-action="home">ORI ZOHAR</a>
+  </header>
 
   <main id="app">
-    <!-- ===== כרטיס אישי (כרטיסייה) ===== -->
-    <section class="ticket" id="ticket"></section>
-
-    <!-- ===== 01 שירותים ===== -->
-    <section class="sec" id="sec-services">
-      <div class="sec-head"><span class="sec-num">01</span><h2>מחירון</h2></div>
-      <ul class="prices" id="servicesList"></ul>
-      <p class="sec-hint">לחיצה על שירות פותחת הזמנה</p>
+    <section class="hero">
+      <div class="hero-card">
+        <p class="hero-name">ORI ZOHAR</p>
+        <p class="hero-sub">BARBER STUDIO</p>
+        <i class="hero-rule"></i>
+      </div>
     </section>
 
-    <!-- ===== 02 עבודות ===== -->
-    <section class="sec" id="sec-work">
-      <div class="sec-head"><span class="sec-num">02</span><h2>עבודות</h2></div>
-      <div class="works" id="gallery"></div>
+    <section class="hello" id="hello"></section>
+    <section class="ticket" id="ticket" hidden></section>
+
+    <section class="card-pic">
+      <div class="pic pic-shop" id="shopArt"></div>
+      <div class="pills">
+        <button class="pill" data-action="hours">שעות פעילות</button>
+        <button class="pill" data-action="prices">מחירון</button>
+      </div>
     </section>
 
-    <!-- ===== 03 שעות ===== -->
-    <section class="sec" id="sec-hours">
-      <div class="sec-head"><span class="sec-num">03</span><h2>שעות</h2></div>
-      <div class="week" id="week"></div>
+    <section class="sec">
+      <h2>עבודות</h2>
+      <p class="sec-sub">התספורות של אורי</p>
+      <div class="stories" id="gallery"></div>
     </section>
 
-    <!-- ===== 04 על אורי ===== -->
-    <section class="sec" id="sec-about">
-      <div class="sec-head"><span class="sec-num">04</span><h2>על הכיסא</h2></div>
-      <blockquote class="quote"><p id="aboutText"></p><cite>אורי</cite></blockquote>
-    </section>
-
-    <!-- ===== 05 הגעה ===== -->
-    <section class="sec" id="sec-contact">
-      <div class="sec-head"><span class="sec-num">05</span><h2>להגיע</h2></div>
-      <p class="addr" id="addressText"></p>
-      <div class="rows">
-        <a class="row" id="wazeLink" target="_blank" rel="noopener"><span>ניווט ב-Waze</span><span data-icon="arrowUpL"></span></a>
-        <a class="row" id="waLink" target="_blank" rel="noopener"><span>הודעה בוואטסאפ</span><span data-icon="arrowUpL"></span></a>
-        <a class="row" id="phoneLink"><span id="phoneText">חיוג</span><span data-icon="arrowUpL"></span></a>
-        <a class="row" id="igLink" target="_blank" rel="noopener"><span id="igText">אינסטגרם</span><span data-icon="arrowUpL"></span></a>
+    <section class="card-pic">
+      <div class="pic pic-map" id="mapArt"></div>
+      <div class="pills">
+        <button class="pill" data-action="contact">כתובת ויצירת קשר</button>
+        <a class="pill" id="wazeLink" target="_blank" rel="noopener">ניווט</a>
       </div>
     </section>
 
     <footer class="foot">
-      <span class="foot-name">אורי זוהר</span>
-      <button class="foot-share" id="shareBtn">שיתוף האפליקציה</button>
+      <h3>עקבו אחרינו</h3>
+      <div class="socials">
+        <a id="igLink" target="_blank" rel="noopener" aria-label="אינסטגרם"><span data-icon="ig"></span></a>
+        <a id="waLink" target="_blank" rel="noopener" aria-label="וואטסאפ"><span data-icon="wa"></span></a>
+        <a id="phoneLink" aria-label="חיוג"><span data-icon="phone"></span></a>
+      </div>
+      <button class="foot-share" id="shareBtn">אהבתם את האפליקציה? שתפו אותה</button>
+      <p class="foot-name">ORI ZOHAR · BARBER STUDIO</p>
     </footer>
   </main>
 
-  <!-- ===== סרגל הזמנה תחתון ===== -->
-  <div class="bookbar">
-    <button class="bookbar-mine" data-action="mine" aria-label="התורים שלי">
-      <span data-icon="list"></span><b class="badge" id="mineBadge" hidden></b>
-    </button>
-    <button class="bookbar-cta" data-action="book">
-      <span>קביעת תור</span>
-      <small id="ctaSub">בוחרים שירות, יום ושעה</small>
-      <span class="cta-arrow" data-icon="arrowL"></span>
-    </button>
-  </div>
+  <nav class="tabbar" aria-label="ניווט ראשי">
+    <button class="tab" data-action="menu" aria-label="תפריט"><span data-icon="menu"></span></button>
+    <button class="tab" data-action="mine" aria-label="התורים שלי"><span data-icon="calendar"></span><b class="badge" id="mineBadge" hidden></b></button>
+    <button class="tab-book" data-action="book" aria-label="קביעת תור"><span data-icon="scissors"></span><small>תור</small></button>
+    <button class="tab" data-action="hours" aria-label="שעות פעילות"><span data-icon="clock"></span></button>
+    <button class="tab" data-action="about" aria-label="על אורי"><span data-icon="barber"></span></button>
+  </nav>
 
-  <!-- ===== תפריט מסך מלא ===== -->
   <div class="menu" id="menu" hidden>
-    <div class="menu-top">
-      <span class="brand">אורי זוהר<i></i></span>
-      <button class="menu-x" data-action="menu-close" aria-label="סגירה"><span data-icon="close"></span></button>
-    </div>
+    <div class="menu-top"><button class="menu-x" data-action="menu-close">סגירה</button></div>
     <nav class="menu-links" id="menuLinks"></nav>
     <div class="menu-foot" id="menuFoot"></div>
   </div>
 
-  <!-- ===== עמוד צד (הזמנה / תורים / פרופיל) ===== -->
   <div class="page" id="page" role="dialog" aria-modal="true" hidden>
     <div class="page-head">
-      <button class="page-btn" id="pageBack" aria-label="חזרה"><span data-icon="arrowR"></span></button>
       <div class="page-title"><small id="pageKicker"></small><b id="pageTitle"></b></div>
+      <button class="page-btn" id="pageBack" aria-label="חזרה"><span data-icon="arrowR"></span></button>
       <button class="page-btn" id="pageClose" aria-label="סגירה"><span data-icon="close"></span></button>
     </div>
     <div class="page-progress" id="pageProgress"><i></i></div>

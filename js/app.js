@@ -15,11 +15,43 @@
     check: P('<path d="m5 12.5 4.5 4.5L19 7"/>'),
     scissors: P('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/>'),
     calendar: P('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    menu: P('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    clock: P('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2.5"/>'),
+    user: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4.2"/><path d="M4 20.5c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5z"/></svg>',
+    barber: P('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.6-4 3.4-6.5 7-6.5s6.4 2.5 7 6.5"/><path d="M9.5 4.6c1.6-1 3.4-1 5 0"/>'),
+    ig: P('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-width="2.4"/>'),
+    wa: P('<path d="M4.5 19.5l1.2-3.8A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.8c.2 2.8 2.6 5.4 5.8 6l1-1.4-1.8-1-.9.8c-1-.4-2-1.4-2.4-2.4l.8-.9-1-1.8z" stroke-width="1.2"/>'),
+    phone: P('<path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>'),
+    pin: P('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
   };
+  // scenes for the picture cards (drawn, not photos)
+  const SHOP_ART = `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F0EC"/><stop offset="1" stop-color="#E4DED7"/></linearGradient>
+    <linearGradient id="mir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9D4CE"/><stop offset=".55" stop-color="#F7F5F2"/><stop offset="1" stop-color="#CFC9C2"/></linearGradient>
+    <linearGradient id="seat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDBFAE"/><stop offset="1" stop-color="#A9998A"/></linearGradient></defs>
+    <rect width="320" height="220" fill="url(#wall)"/><rect y="168" width="320" height="52" fill="#DCD6CF"/><path d="M0 168h320" stroke="#CBC4BC"/>
+    ${[40, 168].map((x) => `<g transform="translate(${x} 0)">
+      <rect x="6" y="22" width="100" height="120" rx="50" fill="#fff" opacity=".9"/><rect x="12" y="28" width="88" height="108" rx="44" fill="url(#mir)"/>
+      <path d="M30 40l40 70" stroke="#fff" stroke-width="6" opacity=".55"/>
+      <rect x="28" y="96" width="56" height="44" rx="10" fill="url(#seat)"/><rect x="22" y="128" width="68" height="18" rx="8" fill="#B9AA99"/>
+      <rect x="18" y="122" width="10" height="16" rx="4" fill="#8E8174"/><rect x="84" y="122" width="10" height="16" rx="4" fill="#8E8174"/>
+      <rect x="52" y="146" width="8" height="22" fill="#9A9AA0"/><ellipse cx="56" cy="174" rx="26" ry="5" fill="#2C2C2E"/><ellipse cx="56" cy="186" rx="40" ry="5" fill="#000" opacity=".08"/></g>`).join('')}
+    <g transform="translate(140 110)"><rect width="34" height="58" rx="4" fill="#ECE7E1" stroke="#CFC7BE"/>${[12, 26, 40].map((y) => `<path d="M4 ${y}h26" stroke="#CFC7BE"/>`).join('')}
+      <rect x="6" y="-14" width="5" height="14" rx="2" fill="#5F6E7E"/><rect x="14" y="-18" width="5" height="18" rx="2" fill="#2C2C2E"/><rect x="22" y="-11" width="6" height="11" rx="2" fill="#B39B7F"/></g>
+  </svg>`;
+  const MAP_ART = `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">
+    <rect width="320" height="220" fill="#ECE8E3"/>
+    <g fill="#E0DAD3">${[[14, 14, 90, 60], [118, 14, 74, 60], [206, 14, 100, 60], [14, 92, 60, 54], [88, 92, 104, 54], [206, 92, 46, 54], [266, 92, 40, 54], [14, 164, 120, 48], [148, 164, 158, 48]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`).join('')}</g>
+    <path d="M-10 154 C80 150 120 86 330 80" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M-10 154 C80 150 120 86 330 80" stroke="#D3CBC2" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
+    <rect x="198" y="0" width="10" height="220" fill="#fff"/><rect x="80" y="0" width="8" height="220" fill="#fff"/>
+    <g transform="translate(176 96)"><ellipse cx="0" cy="6" rx="16" ry="5" fill="#000" opacity=".12"/>
+      <path d="M0 4s-22-18-22-34a22 22 0 0 1 44 0C22-14 0 4 0 4z" fill="#161616"/><circle cx="0" cy="-30" r="8" fill="#fff"/></g>
+  </svg>`;
   const ART = [
-    '<svg viewBox="0 0 120 140" fill="none" stroke="#CFC5B8" stroke-width="1.3"><path d="M38 70c0-26 10-44 30-44s28 14 28 34c0 8-2 14-5 19"/><path d="M40 52c8-14 22-18 34-16 10 2 18 8 22 20"/><path d="M38 70c0 18 10 34 24 38 10 3 20-2 26-12"/><path d="M44 60h50" stroke-dasharray="2 4"/><path d="M52 112v18M82 104v26"/><path d="M30 130c8-10 20-14 34-14s28 4 36 14"/></svg>',
-    '<svg viewBox="0 0 120 140" fill="none" stroke="#CFC5B8" stroke-width="1.3"><path d="M36 66c-2-24 10-42 30-42 22 0 32 18 30 40"/><path d="M36 50c6-6 12-10 18-8 4-8 14-12 22-6 8-4 16 4 18 14"/><path d="M38 66c2 22 12 40 28 40s26-16 28-40"/><path d="M38 66h56" stroke-dasharray="2 4"/><path d="M54 106v24M80 102v28"/><path d="M28 130c10-10 22-14 38-14s28 4 36 14"/></svg>',
-    '<svg viewBox="0 0 120 140" fill="none" stroke="#CFC5B8" stroke-width="1.3"><path d="M36 64c0-24 12-40 32-40 18 0 30 12 30 30"/><path d="M42 40c14-10 40-12 56 4"/><path d="M36 64c0 16 6 28 16 34"/><path d="M98 54c0 16-4 30-12 40"/><path d="M52 98c4 14 14 22 22 20s14-12 12-24c-6 6-14 8-22 6s-10-2-12-2z"/><path d="M28 130c10-10 22-14 38-14s28 4 36 14"/></svg>',
+    '<svg viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M38 70c0-26 10-44 30-44s28 14 28 34c0 8-2 14-5 19"/><path d="M40 52c8-14 22-18 34-16 10 2 18 8 22 20"/><path d="M38 70c0 18 10 34 24 38 10 3 20-2 26-12"/><path d="M44 60h50" stroke-dasharray="2 4"/><path d="M52 112v18M82 104v26"/><path d="M30 130c8-10 20-14 34-14s28 4 36 14"/></svg>',
+    '<svg viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M36 66c-2-24 10-42 30-42 22 0 32 18 30 40"/><path d="M36 50c6-6 12-10 18-8 4-8 14-12 22-6 8-4 16 4 18 14"/><path d="M38 66c2 22 12 40 28 40s26-16 28-40"/><path d="M38 66h56" stroke-dasharray="2 4"/><path d="M54 106v24M80 102v28"/><path d="M28 130c10-10 22-14 38-14s28 4 36 14"/></svg>',
+    '<svg viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M36 64c0-24 12-40 32-40 18 0 30 12 30 30"/><path d="M42 40c14-10 40-12 56 4"/><path d="M36 64c0 16 6 28 16 34"/><path d="M98 54c0 16-4 30-12 40"/><path d="M52 98c4 14 14 22 22 20s14-12 12-24c-6 6-14 8-22 6s-10-2-12-2z"/><path d="M28 130c10-10 22-14 38-14s28 4 36 14"/></svg>',
   ];
   const paintIcons = (root = document) => $$('[data-icon]', root).forEach((el) => { if (!el.firstElementChild) el.innerHTML = ICONS[el.dataset.icon] || ''; });
 
@@ -149,10 +181,10 @@
   const menu = $('#menu');
   function openMenu() {
     const links = [
-      ['book', 'קביעת תור'], ['fast', 'תור מהיר'], ['mine', 'התורים שלי'],
-      ['#sec-services', 'מחירון'], ['#sec-work', 'עבודות'], ['#sec-hours', 'שעות'], ['#sec-contact', 'להגיע'],
+      ['book', 'הזמנת תור'], ['fast', 'תור מהיר'], ['mine', 'התורים שלך'], ['mine', 'החלפת תור'],
+      ['prices', 'מחירון'], ['hours', 'שעות פעילות'], ['contact', 'כתובת ויצירת קשר'], ['about', 'על אורי'],
     ];
-    $('#menuLinks').innerHTML = links.map(([a, t], i) => `<button class="menu-link" data-m="${a}" style="transition-delay:${60 + i * 35}ms"><small>${String(i + 1).padStart(2, '0')}</small>${t}</button>`).join('');
+    $('#menuLinks').innerHTML = links.map(([a, t], i) => `<button class="menu-link" data-m="${a}" style="transition-delay:${60 + i * 35}ms">${t}</button>`).join('');
     $('#menuFoot').innerHTML = `
       <a href="${links_.wa()}" target="_blank" rel="noopener">וואטסאפ</a>
       <a href="${links_.tel()}">חיוג</a>
@@ -375,6 +407,47 @@
     ig: () => `https://instagram.com/${S.instagram}`,
   };
 
+  function showPrices() {
+    openPage({
+      title: 'מחירון',
+      body: `${S.services.map((s) => `<button class="price" data-svc="${s.id}">
+          <span class="price-name">${esc(s.name)}</span><span class="price-meta">${esc(s.desc)} · כחצי שעה</span><span class="price-num">₪${s.price}</span>
+        </button>`).join('')}<p class="sec-hint">לחיצה על שירות ממשיכה ישר לבחירת יום ושעה. התשלום במקום.</p>`,
+      after: (b) => $$('[data-svc]', b).forEach((el) => el.addEventListener('click', () => startBooking({ service: el.dataset.svc, step: 2 }))),
+    });
+  }
+  function showHours() {
+    const today = new Date().getDay(); const st = openState();
+    openPage({
+      title: 'שעות פעילות',
+      body: `<p class="hello-status" style="margin-bottom:14px"><i class="dot ${st.open ? '' : 'off'}"></i><b>${st.text}</b></p>
+        <div class="box">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const h = S.hours[i];
+          return `<div class="hours-row ${i === today ? 'is-today' : ''} ${h ? '' : 'is-closed'}"><span>יום ${DAY_NAMES[i]}${i === today ? ' · היום' : ''}</span><span>${h ? `${h[0]} – ${h[1]}` : 'סגור'}</span></div>`; }).join('')}</div>`,
+      foot: '<button class="btn btn-dark" data-go="book">קביעת תור</button>',
+      after: (b, f) => bindGo(f),
+    });
+  }
+  function showContact() {
+    openPage({
+      title: 'כתובת ויצירת קשר',
+      body: `<h3 class="h-step">${esc(S.address)}</h3>
+        <div class="box">
+          <a class="row" href="${links_.waze()}" target="_blank" rel="noopener"><span>ניווט ב-Waze</span><span data-icon="pin"></span></a>
+          <a class="row" href="${links_.wa()}" target="_blank" rel="noopener"><span>הודעה בוואטסאפ</span><span data-icon="wa"></span></a>
+          <a class="row" href="${links_.tel()}"><span>חיוג · <span dir="ltr">${esc(S.phone)}</span></span><span data-icon="phone"></span></a>
+          <a class="row" href="${links_.ig()}" target="_blank" rel="noopener"><span dir="ltr">@${esc(S.instagram)}</span><span data-icon="ig"></span></a>
+        </div>`,
+    });
+  }
+  function showAbout() {
+    openPage({
+      title: 'על אורי',
+      body: `<div class="box" style="padding:20px"><p class="quote">${esc(S.about)}</p></div>`,
+      foot: '<button class="btn btn-dark" data-go="book">קביעת תור</button>',
+      after: (b, f) => bindGo(f),
+    });
+  }
+
   function go(action) {
     switch (action) {
       case 'home': closePage(); closeMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
@@ -384,6 +457,10 @@
       case 'menu': openMenu(); break;
       case 'menu-close': closeMenu(); break;
       case 'login': showLogin(); break;
+      case 'prices': showPrices(); break;
+      case 'hours': showHours(); break;
+      case 'contact': showContact(); break;
+      case 'about': showAbout(); break;
       case 'logout': user = null; store.set('user', null); renderHome(); closePage(); toast('התנתקת'); break;
     }
   }
@@ -392,64 +469,44 @@
   /* ---------------- home ---------------- */
   function renderHome() {
     const st = openState();
-    $('#openStatus').innerHTML = `<i class="dot ${st.open ? '' : 'off'}"></i>${st.text}`;
     const f = firstAvailable();
-    $('#nextSlotText').textContent = f ? `${shortDay(f.date)} ${f.time}` : 'אין כרגע';
-
     const pb = $('#profileBtn');
     if (user) { pb.classList.add('is-user'); pb.textContent = user.name.trim()[0]; pb.setAttribute('aria-label', 'הפרופיל שלי'); }
-    else { pb.classList.remove('is-user'); pb.textContent = 'התחברות'; }
+    else { pb.classList.remove('is-user'); pb.innerHTML = '<span data-icon="user"></span>'; pb.setAttribute('aria-label', 'התחברות'); paintIcons(pb); }
 
     const ups = upcomingList(); const up = ups[0];
     const badge = $('#mineBadge'); badge.hidden = !ups.length; badge.textContent = ups.length;
-    $('#ctaSub').textContent = f ? `הפנוי הקרוב: ${relDay(f.date)} ${f.time}` : 'בוחרים שירות, יום ושעה';
+
+    $('#hello').innerHTML = `
+      <h1>${user ? `${greeting()} ${esc(firstName())}, ברוך שובך!` : 'שלום אורח, ברוך הבא!'}</h1>
+      <p class="hello-status"><i class="dot ${st.open ? '' : 'off'}"></i>${st.text}${f ? ` · תור פנוי: ${relDay(f.date)} ${f.time}` : ''}</p>
+      ${user ? '<button class="btn-pill" data-action="book">לקביעת תור</button>' : '<button class="btn-pill" data-action="login">לחץ להתחברות או הרשמה</button>'}`;
 
     const t = $('#ticket');
+    t.hidden = !up;
     if (up) {
       const svc = serviceById(up.service) || { name: '' }; const d = fromKey(up.date);
-      t.innerHTML = `<button class="ticket-main" data-action="mine" style="text-align:start">
-          <p class="ticket-kicker">התור הבא שלך</p><p class="ticket-title">${svc.name}</p><p class="ticket-sub">${relDay(up.date)} · ${up.time}</p></button>
-        <div class="ticket-side"><span class="ticket-big">${d.getDate()}</span><span class="ticket-small">${MONTHS[d.getMonth()]}</span></div>`;
-    } else if (user) {
-      t.innerHTML = `<div class="ticket-main"><p class="ticket-kicker">${greeting()}</p><p class="ticket-title">${esc(firstName())}</p>
-          <p class="ticket-sub">${f ? `יש מקום ${relDay(f.date)} ב-${f.time}` : 'אין כרגע תורים פנויים'}</p></div>
-        <div class="ticket-side"><span data-icon="scissors"></span><button class="ticket-btn" data-action="fast">לתפוס</button></div>`;
-    } else {
-      t.innerHTML = `<div class="ticket-main"><p class="ticket-kicker">${greeting()}</p><p class="ticket-title">כרטיס לקוח</p>
-          <p class="ticket-sub">מתחברים פעם אחת, ומזמינים בשתי לחיצות.</p></div>
-        <div class="ticket-side"><span data-icon="scissors"></span><button class="ticket-btn" data-action="login">התחברות</button></div>`;
+      t.innerHTML = `<button style="display:contents" data-action="mine">
+        <span class="ticket-date"><b>${d.getDate()}</b><small>${MONTHS[d.getMonth()]}</small></span>
+        <span><span class="ticket-kicker">התור הבא שלך</span><br><span class="ticket-title">${esc(svc.name)} · ${relDay(up.date)} ${up.time}</span></span></button>`;
     }
-    paintIcons(t);
   }
 
   function renderStatic() {
-    $('#servicesList').innerHTML = S.services.map((s) => `
-      <li><button class="price" data-book="${s.id}">
-        <span class="price-name">${s.name}</span><span class="price-dots"></span><span class="price-num">${s.price}<small>₪</small></span>
-        <span class="price-meta">${s.desc} · ${s.minutes} דק׳</span>
-      </button></li>`).join('');
-    $$('[data-book]').forEach((el) => el.addEventListener('click', () => startBooking({ service: el.dataset.book, step: 2 })));
-
+    $('#shopArt').innerHTML = SHOP_ART;
+    $('#mapArt').innerHTML = MAP_ART;
     $('#gallery').innerHTML = S.gallery.map((g, i) => `
-      <figure class="work">
-        ${g.src ? `<img src="${g.src}" alt="${esc(g.title)}" loading="lazy">` : `<div class="work-art">${ART[i % ART.length]}</div>`}
+      <figure class="story">
+        <div class="story-pic">
+          ${g.src ? `<img src="${esc(g.src)}" alt="${esc(g.title)}" loading="lazy">` : `<div class="work-art">${ART[i % ART.length]}</div>`}
+          <span class="story-avatar">א</span>
+        </div>
         <figcaption>${esc(g.title)}</figcaption>
       </figure>`).join('');
-
-    const today = new Date().getDay();
-    $('#week').innerHTML = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-      const h = S.hours[i];
-      return `<div class="wd ${i === today ? 'is-today' : ''} ${h ? '' : 'is-closed'}"><b>${DAY_LETTER[i]}׳</b><i></i>${h ? `<span>${h[0]}<br>${h[1]}</span>` : '<span>סגור</span>'}</div>`;
-    }).join('');
-
-    $('#aboutText').textContent = S.about;
-    $('#addressText').textContent = S.address;
     $('#wazeLink').href = links_.waze();
     $('#waLink').href = links_.wa();
     $('#phoneLink').href = links_.tel();
-    $('#phoneText').textContent = `חיוג · ${S.phone}`;
     $('#igLink').href = links_.ig();
-    $('#igText').textContent = `@${S.instagram}`;
   }
 
   /* ---------------- wiring ---------------- */
@@ -459,7 +516,6 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); closePage(); } });
   $('#profileBtn').addEventListener('click', showLogin);
-  $('#nextSlotBtn').addEventListener('click', fastBooking);
   $('#shareBtn').addEventListener('click', async () => {
     try {
       if (navigator.share) await navigator.share({ title: S.name, text: `${S.name} · מספרה לגברים`, url: location.href });

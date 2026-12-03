@@ -1,5 +1,5 @@
 // Offline cache for the app shell
-const CACHE = 'oz-v2';
+const CACHE = 'oz-v3';
 const ASSETS = ['./', 'index.html', 'css/style.css', 'js/config.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
