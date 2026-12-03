@@ -456,7 +456,7 @@
     $('#shopStatus').innerHTML = `<i class="dot ${st.open ? '' : 'off'}"></i>${st.text}`;
     $('#hello').innerHTML = `
       <h1>${user ? `${greeting()} ${esc(firstName())}, ברוך שובך!` : 'שלום אורח, ברוך הבא!'}</h1>
-      <p class="hello-status"><i class="dot ${st.open ? '' : 'off'}"></i>${st.text}${f ? ` · תור פנוי: ${relDay(f.date)} ${f.time}` : ''}</p>
+      <p>${f ? `התור הפנוי הקרוב: ${relDay(f.date)} ב-${f.time}` : 'אין כרגע תורים פנויים'}</p>
       ${user ? '<button class="btn-pill" data-action="book">לקביעת תור</button>' : '<button class="btn-pill" data-action="login">לחץ להתחברות או הרשמה</button>'}`;
 
     const t = $('#ticket');
@@ -482,12 +482,6 @@
         <figcaption>${esc(g.title)}</figcaption>
       </figure>`).join('');
     $('#shopAddr').textContent = S.address;
-    $('#shopPhone').textContent = S.phone;
-    const card = $('#bcard');
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('[data-action]')) return;
-      const on = card.classList.toggle('is-flipped'); card.setAttribute('aria-pressed', on);
-    });
     $('#wazeLink').href = links_.waze();
     $('#waLink').href = links_.wa();
     $('#phoneLink').href = links_.tel();

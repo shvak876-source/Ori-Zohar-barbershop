@@ -13,34 +13,24 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header class="nav">
     <button class="nav-user" id="profileBtn" aria-label="התחברות"><span data-icon="user"></span></button>
-    <a class="wordmark" href="#" data-action="home">ORI ZOHAR</a>
+    <a class="logo" href="#" data-action="home"><img src="assets/logo.png" alt="OZ · Ori Zohar · More than barbershop" width="1084" height="479"></a>
   </header>
 
   <main id="app">
-    <!-- hero: the shop, with Ori's card leaning on it. tap the card to flip it -->
     <section class="hero">
-      <img class="hero-shop" src="assets/shop.jpg" alt="המספרה של אורי זוהר: כיסא ברבר שחור, מראה עגולה וקיר השלט">
-      <button class="bcard" id="bcard" aria-label="כרטיס הביקור של אורי זוהר. לחיצה הופכת אותו" aria-pressed="false">
-        <span class="bcard-in">
-          <span class="bcard-face bcard-front"><img src="assets/logo-card.jpg" alt="OZ · Ori Zohar · More than barbershop"></span>
-          <span class="bcard-face bcard-back">
-            <span class="bcard-mark">OZ</span>
-            <span class="bcard-lines">
-              <b id="shopAddr"></b>
-              <span id="shopStatus"></span>
-              <span id="shopPhone" dir="ltr"></span>
-            </span>
-            <span class="bcard-cta" data-action="book">לקביעת תור</span>
-          </span>
-        </span>
-      </button>
-      <span class="bcard-hint" aria-hidden="true">לחצו על הכרטיס להפוך אותו</span>
+      <figure class="shop-photo">
+        <img src="assets/shop.jpg" alt="המספרה של אורי זוהר: כיסא ברבר שחור, מראה עגולה וקיר השלט">
+        <figcaption>
+          <b id="shopAddr"></b>
+          <span class="shop-status" id="shopStatus"></span>
+        </figcaption>
+      </figure>
     </section>
 
     <section class="hello" id="hello"></section>
