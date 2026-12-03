@@ -24,30 +24,6 @@
     phone: P('<path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>'),
     pin: P('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
   };
-  // scenes for the picture cards (drawn, not photos)
-  const SHOP_ART = `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F0EC"/><stop offset="1" stop-color="#E4DED7"/></linearGradient>
-    <linearGradient id="mir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9D4CE"/><stop offset=".55" stop-color="#F7F5F2"/><stop offset="1" stop-color="#CFC9C2"/></linearGradient>
-    <linearGradient id="seat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDBFAE"/><stop offset="1" stop-color="#A9998A"/></linearGradient></defs>
-    <rect width="320" height="220" fill="url(#wall)"/><rect y="168" width="320" height="52" fill="#DCD6CF"/><path d="M0 168h320" stroke="#CBC4BC"/>
-    ${[40, 168].map((x) => `<g transform="translate(${x} 0)">
-      <rect x="6" y="22" width="100" height="120" rx="50" fill="#fff" opacity=".9"/><rect x="12" y="28" width="88" height="108" rx="44" fill="url(#mir)"/>
-      <path d="M30 40l40 70" stroke="#fff" stroke-width="6" opacity=".55"/>
-      <rect x="28" y="96" width="56" height="44" rx="10" fill="url(#seat)"/><rect x="22" y="128" width="68" height="18" rx="8" fill="#B9AA99"/>
-      <rect x="18" y="122" width="10" height="16" rx="4" fill="#8E8174"/><rect x="84" y="122" width="10" height="16" rx="4" fill="#8E8174"/>
-      <rect x="52" y="146" width="8" height="22" fill="#9A9AA0"/><ellipse cx="56" cy="174" rx="26" ry="5" fill="#2C2C2E"/><ellipse cx="56" cy="186" rx="40" ry="5" fill="#000" opacity=".08"/></g>`).join('')}
-    <g transform="translate(140 110)"><rect width="34" height="58" rx="4" fill="#ECE7E1" stroke="#CFC7BE"/>${[12, 26, 40].map((y) => `<path d="M4 ${y}h26" stroke="#CFC7BE"/>`).join('')}
-      <rect x="6" y="-14" width="5" height="14" rx="2" fill="#5F6E7E"/><rect x="14" y="-18" width="5" height="18" rx="2" fill="#2C2C2E"/><rect x="22" y="-11" width="6" height="11" rx="2" fill="#B39B7F"/></g>
-  </svg>`;
-  const MAP_ART = `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">
-    <rect width="320" height="220" fill="#ECE8E3"/>
-    <g fill="#E0DAD3">${[[14, 14, 90, 60], [118, 14, 74, 60], [206, 14, 100, 60], [14, 92, 60, 54], [88, 92, 104, 54], [206, 92, 46, 54], [266, 92, 40, 54], [14, 164, 120, 48], [148, 164, 158, 48]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`).join('')}</g>
-    <path d="M-10 154 C80 150 120 86 330 80" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>
-    <path d="M-10 154 C80 150 120 86 330 80" stroke="#D3CBC2" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
-    <rect x="198" y="0" width="10" height="220" fill="#fff"/><rect x="80" y="0" width="8" height="220" fill="#fff"/>
-    <g transform="translate(176 96)"><ellipse cx="0" cy="6" rx="16" ry="5" fill="#000" opacity=".12"/>
-      <path d="M0 4s-22-18-22-34a22 22 0 0 1 44 0C22-14 0 4 0 4z" fill="#161616"/><circle cx="0" cy="-30" r="8" fill="#fff"/></g>
-  </svg>`;
   const ART = [
     '<svg viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M38 70c0-26 10-44 30-44s28 14 28 34c0 8-2 14-5 19"/><path d="M40 52c8-14 22-18 34-16 10 2 18 8 22 20"/><path d="M38 70c0 18 10 34 24 38 10 3 20-2 26-12"/><path d="M44 60h50" stroke-dasharray="2 4"/><path d="M52 112v18M82 104v26"/><path d="M30 130c8-10 20-14 34-14s28 4 36 14"/></svg>',
     '<svg viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M36 66c-2-24 10-42 30-42 22 0 32 18 30 40"/><path d="M36 50c6-6 12-10 18-8 4-8 14-12 22-6 8-4 16 4 18 14"/><path d="M38 66c2 22 12 40 28 40s26-16 28-40"/><path d="M38 66h56" stroke-dasharray="2 4"/><path d="M54 106v24M80 102v28"/><path d="M28 130c10-10 22-14 38-14s28 4 36 14"/></svg>',
@@ -477,6 +453,7 @@
     const ups = upcomingList(); const up = ups[0];
     const badge = $('#mineBadge'); badge.hidden = !ups.length; badge.textContent = ups.length;
 
+    $('#shopStatus').innerHTML = `<i class="dot ${st.open ? '' : 'off'}"></i>${st.text}`;
     $('#hello').innerHTML = `
       <h1>${user ? `${greeting()} ${esc(firstName())}, ברוך שובך!` : 'שלום אורח, ברוך הבא!'}</h1>
       <p class="hello-status"><i class="dot ${st.open ? '' : 'off'}"></i>${st.text}${f ? ` · תור פנוי: ${relDay(f.date)} ${f.time}` : ''}</p>
@@ -493,16 +470,18 @@
   }
 
   function renderStatic() {
-    $('#shopArt').innerHTML = SHOP_ART;
-    $('#mapArt').innerHTML = MAP_ART;
+    $('#servicesList').innerHTML = S.services.map((s) => `
+      <button class="menu-row" data-svc="${s.id}">
+        <div><b>${esc(s.name)}</b><small>${esc(s.desc)} · כחצי שעה</small></div>
+        <strong>₪${s.price}</strong><span data-icon="arrowL"></span>
+      </button>`).join('');
+    $$('#servicesList [data-svc]').forEach((el) => el.addEventListener('click', () => startBooking({ service: el.dataset.svc, step: 2 })));
     $('#gallery').innerHTML = S.gallery.map((g, i) => `
-      <figure class="story">
-        <div class="story-pic">
-          ${g.src ? `<img src="${esc(g.src)}" alt="${esc(g.title)}" loading="lazy">` : `<div class="work-art">${ART[i % ART.length]}</div>`}
-          <span class="story-avatar">א</span>
-        </div>
+      <figure class="work">
+        ${g.src ? `<img src="${esc(g.src)}" alt="${esc(g.title)}" loading="lazy">` : `<div class="work-art">${ART[i % ART.length]}</div>`}
         <figcaption>${esc(g.title)}</figcaption>
       </figure>`).join('');
+    $('#shopAddr').textContent = S.address;
     $('#wazeLink').href = links_.waze();
     $('#waLink').href = links_.wa();
     $('#phoneLink').href = links_.tel();
@@ -523,9 +502,9 @@
     } catch { /* cancelled */ }
   });
 
-  paintIcons();
   renderStatic();
   renderHome();
+  paintIcons();
   setInterval(renderHome, 60_000);
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
