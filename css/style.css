@@ -66,14 +66,13 @@ main { max-width: 560px; margin: 0 auto; padding: 0 var(--g) calc(var(--safe-b) 
 
 /* ---------------- the sign (black slatted wall) ---------------- */
 .sign {
-  border-radius: var(--r); overflow: hidden; box-shadow: 0 16px 36px rgba(0,0,0,.25);
+  border-radius: var(--r); overflow: hidden; box-shadow: 0 14px 34px rgba(0,0,0,.22);
   background:
-    radial-gradient(75% 60% at 50% -5%, rgba(255,250,240,.20), transparent 70%),
-    linear-gradient(180deg, transparent 55%, rgba(0,0,0,.35)),
-    repeating-linear-gradient(90deg, #161616 0 6px, #232323 6px 7px, #0A0A0A 7px 9px);
+    linear-gradient(180deg, rgba(255,255,255,.06), transparent 30%, rgba(0,0,0,.25)),
+    repeating-linear-gradient(90deg, #121212 0 7px, #1E1E1E 7px 9px, #0B0B0B 9px 10px);
   aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 6% 5%;
 }
-.sign svg { direction: ltr; width: 100%; height: auto; overflow: visible; }
+.sign svg { direction: ltr; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
 
 /* ---------------- hello ---------------- */
 .hello { padding: 34px 4px 0; }
