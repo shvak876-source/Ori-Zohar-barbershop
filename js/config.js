@@ -45,7 +45,13 @@ window.SHOP = {
   // לשים סרטונים (mp4, צילום לאורך) בתיקייה assets/videos ולהוסיף כאן שורה לכל סרטון.
   // poster = תמונה קטנה לעיגול (לא חובה). title = כיתוב קצר (לא חובה).
   // דוגמה: { src: 'assets/videos/fade-1.mp4', poster: '', title: 'סקין פייד' },
-  stories: [],
+  stories: [
+    { src: 'assets/videos/cut-1.mp4', poster: 'assets/videos/cut-1.jpg', title: '' },
+    { src: 'assets/videos/cut-2.mp4', poster: 'assets/videos/cut-2.jpg', title: '' },
+    { src: 'assets/videos/cut-3.mp4', poster: 'assets/videos/cut-3.jpg', title: '' },
+    { src: 'assets/videos/cut-4.mp4', poster: 'assets/videos/cut-4.jpg', title: '' },
+    { src: 'assets/videos/cut-5.mp4', poster: 'assets/videos/cut-5.jpg', title: '' },
+  ],
 
   // כמה תמונות מוצגות לפני כפתור הפלוס
   galleryVisible: 5,
