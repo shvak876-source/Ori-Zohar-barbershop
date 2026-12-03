@@ -31,8 +31,8 @@ window.SHOP = {
   bookingDaysAhead: 21,
 
   services: [
-    { id: 'cut', name: 'תספורת', desc: 'כולל חפיפה ועיצוב', minutes: 30, price: 70 },
-    { id: 'cut-scissors', name: 'תספורת גזירות', desc: 'עבודת מספריים ועיצוב', minutes: 30, price: 80 },
+    { id: 'cut', name: 'תספורת', desc: 'כחצי שעה', minutes: 30, price: 70 },
+    { id: 'cut-scissors', name: 'תספורת גזירות', desc: 'עבודת מספריים מקצועית ועיצוב', minutes: 30, price: 80, from: true }, // from: המחיר מתחיל מ- (מוצג כ-₪80+)
   ],
 
   // תמונות לגלריה: לשים קבצים בתיקייה assets/gallery ולכתוב כאן את הנתיב.

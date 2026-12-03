@@ -85,6 +85,7 @@
   function seeded(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; }
 
   const serviceById = (id) => S.services.find((s) => s.id === id);
+  const priceText = (s) => `<span dir="ltr">₪${s.price}${s.from ? '+' : ''}</span>`;
   const span = (svc) => Math.ceil(svc.minutes / S.slotMinutes);
 
   function takenSet(key) {
@@ -128,10 +129,11 @@
   function openState() {
     const d = new Date(); const hrs = S.hours[d.getDay()]; const m = nowMin();
     if (hrs && m >= toMin(hrs[0]) && m < toMin(hrs[1])) return { open: true, text: `פתוח עד ${hrs[1]}` };
-    if (hrs && m < toMin(hrs[0])) return { open: false, text: `נפתח ב-${hrs[0]}` };
+    const hm = (t) => t.replace(/^0/, '');
+    if (hrs && m < toMin(hrs[0])) return { open: false, text: `סגור · נפתח היום ב-${hm(hrs[0])}` };
     for (let i = 1; i <= 7; i++) {
       const n = addDays(d, i); const h = S.hours[n.getDay()];
-      if (h) return { open: false, text: `סגור · ${i === 1 ? 'מחר' : 'יום ' + DAY_NAMES[n.getDay()]} ${h[0]}` };
+      if (h) return { open: false, text: `סגור · נפתח ${i === 1 ? 'מחר' : 'ביום ' + DAY_NAMES[n.getDay()]} ב-${hm(h[0])}` };
     }
     return { open: false, text: 'סגור' };
   }
@@ -219,7 +221,7 @@
         body: `<h3 class="h-step">מה עושים הפעם?</h3>
           ${S.services.map((s) => `
             <button class="choice ${bk.service === s.id ? 'is-on' : ''}" data-svc="${s.id}">
-              <span class="choice-radio"></span><b>${s.name}</b><small>${s.desc} · ${s.minutes} דק׳</small><span class="choice-end">₪${s.price}</span>
+              <span class="choice-radio"></span><b>${s.name}</b><small>${s.desc}</small><span class="choice-end">${priceText(s)}</span>
             </button>`).join('')}`,
         after: (b) => $$('[data-svc]', b).forEach((el) => el.addEventListener('click', () => {
           el.classList.add('is-on'); bk.service = el.dataset.svc; bk.step = 2;
@@ -282,7 +284,7 @@
             <div class="receipt-row"><span>שירות</span><b>${svc.name}</b></div>
             <div class="receipt-row"><span>יום</span><b>${relDay(bk.date)}</b></div>
             <div class="receipt-row"><span>שעה</span><b dir="ltr">${bk.time} – ${end}</b></div>
-            <div class="receipt-row receipt-total"><span>לתשלום במקום</span><b>₪${svc.price}</b></div>
+            <div class="receipt-row receipt-total"><span>לתשלום במקום</span><b>${priceText(svc)}</b></div>
           </div>
           <p class="lbl">הפרטים שלך</p>
           <label class="field"><span>שם מלא</span><input id="fName" autocomplete="name" value="${user ? esc(user.name) : ''}" placeholder="איך קוראים לך?"></label>
@@ -407,7 +409,7 @@
     openPage({
       title: 'מחירון',
       body: `${S.services.map((s) => `<button class="price" data-svc="${s.id}">
-          <span class="price-name">${esc(s.name)}</span><span class="price-meta">${esc(s.desc)} · כחצי שעה</span><span class="price-num">₪${s.price}</span>
+          <span class="price-name">${esc(s.name)}</span><span class="price-meta">${esc(s.desc)}</span><span class="price-num">${priceText(s)}</span>
         </button>`).join('')}<p class="sec-hint">לחיצה על שירות ממשיכה ישר לבחירת יום ושעה. התשלום במקום.</p>`,
       after: (b) => $$('[data-svc]', b).forEach((el) => el.addEventListener('click', () => startBooking({ service: el.dataset.svc, step: 2 }))),
     });
@@ -476,8 +478,8 @@
     $('#shopStatus').innerHTML = `<i class="dot ${st.open ? '' : 'off'}"></i>${st.text}`;
     $('#hello').innerHTML = `
       <h1>${user ? `${greeting()} ${esc(firstName())}, ברוך שובך!` : 'שלום אורח, ברוך הבא!'}</h1>
-      <p>${f ? `התור הפנוי הקרוב: ${relDay(f.date)} ב-${f.time}` : 'אין כרגע תורים פנויים'}</p>
-      ${user ? '<button class="btn-pill" data-action="book">לקביעת תור</button>' : '<button class="btn-pill" data-action="login">לחץ להתחברות או הרשמה</button>'}`;
+      <p>${f ? `התור הפנוי הקרוב: ${relDay(f.date)} ב-${f.time.replace(/^0/, '')}` : 'אין כרגע תורים פנויים'}</p>
+      ${user ? '' : '<button class="hello-login" data-action="login">להתחברות או הרשמה ›</button>'}`;
 
     const t = $('#ticket');
     t.hidden = !up;
@@ -492,14 +494,13 @@
   function renderStatic() {
     $('#servicesList').innerHTML = S.services.map((s) => `
       <button class="menu-row" data-svc="${s.id}">
-        <div><b>${esc(s.name)}</b><small>${esc(s.desc)} · כחצי שעה</small></div>
-        <strong>₪${s.price}</strong><span data-icon="arrowL"></span>
+        <div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>
+        <strong>${priceText(s)}</strong><span data-icon="arrowL"></span>
       </button>`).join('');
     $$('#servicesList [data-svc]').forEach((el) => el.addEventListener('click', () => startBooking({ service: el.dataset.svc, step: 2 })));
     $('#gallery').innerHTML = S.gallery.map((g, i) => `
       <figure class="work">
         ${g.src ? `<img src="${esc(g.src)}" alt="${esc(g.title)}" loading="lazy">` : `<div class="work-art">${ART[i % ART.length]}</div>`}
-        <figcaption>${esc(g.title)}</figcaption>
       </figure>`).join('');
     $('#shopAddr').textContent = S.address;
     $('#wazeLink').href = links_.waze();
