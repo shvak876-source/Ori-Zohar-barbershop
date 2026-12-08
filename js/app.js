@@ -95,7 +95,8 @@
     const hrs = S.hours[fromKey(key).getDay()];
     if (!hrs) return set;
     if (S.demoBusySlots) for (let m = toMin(hrs[0]); m < toMin(hrs[1]); m += S.slotMinutes) if (seeded(key + m) < 0.38) set.add(m);
-    appts.filter((a) => a.date === key && a.status !== 'cancelled').forEach((a) => {
+    const skip = bk && bk.replacing;
+    appts.filter((a) => a.date === key && a.status !== 'cancelled' && a.id !== skip).forEach((a) => {
       const svc = serviceById(a.service) || { minutes: S.slotMinutes };
       for (let i = 0; i < span(svc); i++) set.add(toMin(a.time) + i * S.slotMinutes);
     });
@@ -156,6 +157,7 @@
   /* ---------------- side page ---------------- */
   const page = $('#page');
   let backFn = null;
+  let pageCloseT = 0;
   function openPage({ kicker = '', title, progress = null, back = null, body, foot = '', after }) {
     $('#pageKicker').textContent = kicker;
     $('#pageTitle').textContent = title;
@@ -164,16 +166,20 @@
     const b = $('#pageBody'); b.innerHTML = body; b.scrollTop = 0;
     const f = $('#pageFoot'); f.innerHTML = foot;
     paintIcons(page);
+    clearTimeout(pageCloseT);
+    document.body.classList.add('is-locked');
     if (page.hidden) {
-      page.hidden = false; document.body.classList.add('is-locked');
+      page.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => page.classList.add('is-open')));
-    }
+    } else page.classList.add('is-open');
     after && after(b, f);
   }
   function closePage() {
-    if (page.hidden) return;
-    page.classList.remove('is-open'); document.body.classList.remove('is-locked');
-    setTimeout(() => { page.hidden = true; $('#pageBody').innerHTML = ''; }, 420);
+    if (page.hidden || !page.classList.contains('is-open')) return;
+    page.classList.remove('is-open');
+    if (menu.hidden) document.body.classList.remove('is-locked');
+    clearTimeout(pageCloseT);
+    pageCloseT = setTimeout(() => { page.hidden = true; $('#pageBody').innerHTML = ''; $('#pageFoot').innerHTML = ''; }, 420);
   }
   $('#pageClose').addEventListener('click', closePage);
   $('#pageBack').addEventListener('click', () => backFn && backFn());
@@ -181,6 +187,7 @@
 
   /* ---------------- menu ---------------- */
   const menu = $('#menu');
+  let menuCloseT = 0;
   function openMenu() {
     const links = [
       ['book', 'הזמנת תור'], ['fast', 'תור מהיר'], ['mine', 'התורים שלך'], ['mine', 'החלפת תור'],
@@ -192,6 +199,7 @@
       <a href="${links_.tel()}">חיוג</a>
       <a href="${links_.ig()}" target="_blank" rel="noopener">אינסטגרם</a>
       <button data-m="${user ? 'logout' : 'login'}">${user ? 'התנתקות' : 'התחברות'}</button>`;
+    clearTimeout(menuCloseT);
     menu.hidden = false; document.body.classList.add('is-locked');
     requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
   }
@@ -199,7 +207,8 @@
     if (menu.hidden) { cb && cb(); return; }
     menu.classList.remove('is-open');
     if (page.hidden) document.body.classList.remove('is-locked');
-    setTimeout(() => { menu.hidden = true; cb && cb(); }, 220);
+    clearTimeout(menuCloseT);
+    menuCloseT = setTimeout(() => { menu.hidden = true; cb && cb(); }, 220);
   }
   menu.addEventListener('click', (e) => {
     const el = e.target.closest('[data-m]'); if (!el) return;
@@ -266,10 +275,11 @@
               const closed = !S.hours[d.getDay()];
               const free = closed ? 0 : slotsFor(k, svc).filter((x) => x.free).length;
               const diff = Math.round((d - t0) / 864e5);
-              const tag = closed ? 'סגור' : !free ? 'מלא' : diff === 0 ? 'היום' : diff === 1 ? 'מחר' : '';
+              const over = diff === 0 && !closed && nowMin() + 15 >= toMin(S.hours[d.getDay()][1]) - svc.minutes;
+              const tag = closed ? 'סגור' : over ? 'הסתיים להיום' : !free ? 'מלא' : diff === 0 ? 'היום' : diff === 1 ? 'מחר' : '';
               return `<button class="dayrow ${k === bk.date ? 'is-on' : ''}" data-day="${k}" ${free ? '' : 'disabled'}>
                 <b>יום ${DAY_NAMES[d.getDay()]}</b><span class="dayrow-date">${dm(d)}</span>
-                <span class="dayrow-end">${free ? `<small>${free} שעות פנויות</small>` : ''}${tag ? `<em>${tag}</em>` : ''}</span>
+                <span class="dayrow-end">${free ? `<small>${free === 1 ? 'שעה פנויה אחת' : `${free} שעות פנויות`}</small>` : ''}${tag ? `<em>${tag}</em>` : ''}</span>
               </button>`;
             }).join('')}
           </fieldset>`;
@@ -356,8 +366,9 @@
   }
 
   function confirmBooking(name, phone, note) {
+    if (!bk) return;
     const svc = serviceById(bk.service);
-    if (!slotsFor(bk.date, svc).find((s) => s.time === bk.time && s.free)) { toast('השעה נתפסה, בחר שעה אחרת'); bk.step = 2; bk.time = null; renderBooking(); return; }
+    if (!slotsFor(bk.date, svc).find((s) => s.time === bk.time && s.free)) { toast('השעה כבר לא פנויה, בחר שעה אחרת'); bk.step = 2; bk.pickTime = true; bk.time = null; renderBooking(); return; }
     user = { name, phone }; store.set('user', user);
     if (bk.replacing) appts = appts.map((a) => (a.id === bk.replacing ? { ...a, status: 'cancelled' } : a));
     const appt = { id: Date.now().toString(36), service: svc.id, date: bk.date, time: bk.time, note, name, phone, status: 'booked', created: Date.now() };
@@ -381,16 +392,19 @@
     const st = toMin(a.time), en = st + svc.minutes;
     const stamp = (m) => `${a.date.replace(/-/g, '')}T${toHHMM(m).replace(':', '')}00`;
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//OriZohar//Booking//HE', 'BEGIN:VEVENT',
-      `UID:${a.id}@orizohar`, `DTSTART:${stamp(st)}`, `DTEND:${stamp(en)}`,
+      `UID:${a.id}@orizohar`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`, `DTSTART:${stamp(st)}`, `DTEND:${stamp(en)}`,
       `SUMMARY:${svc.name} · ${S.name}`, `LOCATION:${S.address}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (iOS) { location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`; return; }
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const link = Object.assign(document.createElement('a'), { href: url, download: 'ori-zohar.ics' });
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   /* ---------------- my appointments ---------------- */
-  const isUpcoming = (a) => a.status === 'booked' && new Date(`${a.date}T${a.time}`) > new Date();
+  const apptStart = (a) => { const d = fromKey(a.date); d.setMinutes(toMin(a.time)); return d; };
+  const isUpcoming = (a) => a.status === 'booked' && apptStart(a) > new Date();
   const upcomingList = () => appts.filter(isUpcoming).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
   function showMine() {
@@ -580,7 +594,7 @@
   }
 
   /* ---------------- stories ---------------- */
-  const SV = { i: 0, muted: false, raf: 0 };
+  const SV = { i: 0, muted: false, raf: 0, closeT: 0, held: false };
   function renderStories() {
     const row = $('#storiesRow'); const list = S.stories || [];
     if (!list.length) {
@@ -596,6 +610,7 @@
   function openStory(i) {
     const sv = $('#sv'); const list = S.stories;
     $('#svBars').innerHTML = list.map(() => '<i><b></b></i>').join('');
+    clearTimeout(SV.closeT);
     sv.hidden = false; document.body.classList.add('is-locked');
     requestAnimationFrame(() => sv.classList.add('is-open'));
     showStory(i);
@@ -617,21 +632,26 @@
   }
   function closeStory() {
     const sv = $('#sv'); const v = $('#svVideo');
+    if (sv.hidden) return;
     cancelAnimationFrame(SV.raf); v.pause(); sv.classList.remove('is-open');
-    document.body.classList.remove('is-locked');
-    setTimeout(() => { sv.hidden = true; v.removeAttribute('src'); v.load(); }, 250);
+    if (page.hidden && menu.hidden) document.body.classList.remove('is-locked');
+    clearTimeout(SV.closeT);
+    SV.closeT = setTimeout(() => { sv.hidden = true; v.removeAttribute('src'); v.load(); }, 250);
   }
   function paintMute() { const b = $('#svMute'); b.innerHTML = `<span data-icon="${SV.muted ? 'mute' : 'sound'}"></span>`; paintIcons(b); }
   {
     const v = $('#svVideo');
     v.addEventListener('ended', () => showStory(SV.i + 1));
-    $('#svNext').addEventListener('click', () => showStory(SV.i + 1));
-    $('#svPrev').addEventListener('click', () => showStory(SV.i - 1));
+    $('#svNext').addEventListener('click', () => { if (SV.held) { SV.held = false; return; } showStory(SV.i + 1); });
+    $('#svPrev').addEventListener('click', () => { if (SV.held) { SV.held = false; return; } showStory(SV.i - 1); });
     $('#svClose').addEventListener('click', closeStory);
     $('#svMute').addEventListener('click', () => { SV.muted = !SV.muted; v.muted = SV.muted; paintMute(); });
     $('#svBook').addEventListener('click', () => { closeStory(); startBooking(); });
     // hold to pause
-    let holdT; const hold = (on) => { if (on) { holdT = setTimeout(() => v.pause(), 180); } else { clearTimeout(holdT); if (v.paused && !$('#sv').hidden) v.play().catch(() => {}); } };
+    let holdT; const hold = (on) => {
+      if (on) { SV.held = false; holdT = setTimeout(() => { SV.held = true; v.pause(); }, 180); }
+      else { clearTimeout(holdT); if (SV.held && !$('#sv').hidden) v.play().catch(() => {}); }
+    };
     $$('.sv-tap').forEach((el) => { el.addEventListener('pointerdown', () => hold(true)); el.addEventListener('pointerup', () => hold(false)); el.addEventListener('pointercancel', () => hold(false)); });
     // swipe down to close
     let y0 = null; const sv = $('#sv');
