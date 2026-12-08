@@ -118,10 +118,12 @@
   }
   const hasFree = (key, svc) => slotsFor(key, svc).some((s) => s.free);
 
+  // today plus S.bookingDaysAhead days
+  const bookDays = () => Array.from({ length: S.bookingDaysAhead + 1 }, (_, i) => addDays(startOfToday(), i));
+
   function firstAvailable(svc = S.services[0]) {
-    const t = startOfToday();
-    for (let i = 0; i < S.bookingDaysAhead; i++) {
-      const key = dayKey(addDays(t, i));
+    for (const d of bookDays()) {
+      const key = dayKey(d);
       const s = slotsFor(key, svc).find((x) => x.free);
       if (s) return { date: key, time: s.time };
     }
@@ -226,7 +228,7 @@
               <span class="choice-radio"></span><b>${s.name}</b><small>${s.desc}</small><span class="choice-end">${priceText(s)}</span>
             </button>`).join('')}`,
         after: (b) => $$('[data-svc]', b).forEach((el) => el.addEventListener('click', () => {
-          el.classList.add('is-on'); bk.service = el.dataset.svc; bk.step = 2;
+          el.classList.add('is-on'); bk.service = el.dataset.svc; bk.step = 2; bk.pickTime = false;
           setTimeout(renderBooking, 140);
         })),
       });
@@ -234,43 +236,93 @@
     }
 
     const svc = serviceById(bk.service);
-    if (bk.step === 2) {
+    if (bk.step === 2 && !bk.pickTime) {
       const t0 = startOfToday();
-      const last = addDays(t0, S.bookingDaysAhead - 1);
-      if (!bk.date || !hasFree(bk.date, svc)) {
-        let d = null; for (let i = 0; i < S.bookingDaysAhead; i++) { const k = dayKey(addDays(t0, i)); if (hasFree(k, svc)) { d = k; break; } }
-        bk.date = d || todayKey();
-      }
-      // calendar grid: from Sunday of this week to Saturday of last week
-      const gStart = addDays(t0, -t0.getDay());
-      const gEnd = addDays(last, 6 - last.getDay());
-      const cells = [];
-      for (let d = new Date(gStart); d <= gEnd; d = addDays(d, 1)) {
-        const k = dayKey(d);
-        const inRange = d >= t0 && d <= last;
-        if (!inRange) { cells.push(`<span class="cal-d is-off">${d.getDate()}</span>`); continue; }
-        const ok = hasFree(k, svc);
-        cells.push(`<button class="cal-d ${ok ? '' : 'is-off'} ${k === bk.date ? 'is-on' : ''} ${k === todayKey() ? 'is-today' : ''}" data-day="${k}" ${ok ? '' : 'disabled'}>${d.getDate()}</button>`);
-      }
-      const m1 = MONTHS[t0.getMonth()], m2 = MONTHS[last.getMonth()];
-      const monthLabel = m1 === m2 ? `${m1} ${t0.getFullYear()}` : `${m1} – ${m2} ${last.getFullYear()}`;
+      const days = bookDays();
+      const last = days[days.length - 1];
+      const view = store.get('dayView', 'list');
+      const pick = (k) => { bk.date = k; bk.time = null; bk.pickTime = true; renderBooking(); };
+      const dm = (d) => `${d.getDate()}/${d.getMonth() + 1}`;
 
+      let inner;
+      if (view === 'list') {
+        // group the bookable days by week (Sunday to Saturday)
+        const weeks = [];
+        days.forEach((d) => {
+          const ws = addDays(d, -d.getDay());
+          let w = weeks.find((x) => +x.start === +ws);
+          if (!w) { w = { start: ws, days: [] }; weeks.push(w); }
+          w.days.push(d);
+        });
+        const thisWeek = addDays(t0, -t0.getDay());
+        inner = weeks.map((w) => {
+          const idx = Math.round((w.start - thisWeek) / (7 * 864e5));
+          const name = idx === 0 ? 'השבוע' : idx === 1 ? 'שבוע הבא' : `בעוד ${idx} שבועות`;
+          const end = addDays(w.start, 6);
+          return `<fieldset class="wk">
+            <legend><b>${name}</b><span>${w.start.getDate()}.${w.start.getMonth() + 1} – ${end.getDate()}.${end.getMonth() + 1}</span></legend>
+            ${w.days.map((d) => {
+              const k = dayKey(d);
+              const closed = !S.hours[d.getDay()];
+              const free = closed ? 0 : slotsFor(k, svc).filter((x) => x.free).length;
+              const diff = Math.round((d - t0) / 864e5);
+              const tag = closed ? 'סגור' : !free ? 'מלא' : diff === 0 ? 'היום' : diff === 1 ? 'מחר' : '';
+              return `<button class="dayrow ${k === bk.date ? 'is-on' : ''}" data-day="${k}" ${free ? '' : 'disabled'}>
+                <b>יום ${DAY_NAMES[d.getDay()]}</b><span class="dayrow-date">${dm(d)}</span>
+                <span class="dayrow-end">${free ? `<small>${free} שעות פנויות</small>` : ''}${tag ? `<em>${tag}</em>` : ''}</span>
+              </button>`;
+            }).join('')}
+          </fieldset>`;
+        }).join('');
+      } else {
+        const gStart = addDays(t0, -t0.getDay());
+        const gEnd = addDays(last, 6 - last.getDay());
+        const cells = [];
+        for (let d = new Date(gStart); d <= gEnd; d = addDays(d, 1)) {
+          const k = dayKey(d);
+          if (d < t0 || d > last) { cells.push(`<span class="cal-d is-off">${d.getDate()}</span>`); continue; }
+          const ok = hasFree(k, svc);
+          cells.push(`<button class="cal-d ${ok ? '' : 'is-off'} ${k === bk.date ? 'is-on' : ''} ${k === todayKey() ? 'is-today' : ''}" data-day="${k}" ${ok ? '' : 'disabled'}>${d.getDate()}</button>`);
+        }
+        const m1 = MONTHS[t0.getMonth()], m2 = MONTHS[last.getMonth()];
+        inner = `<p class="cal-month">${m1 === m2 ? `${m1} ${t0.getFullYear()}` : `${m1} – ${m2} ${last.getFullYear()}`}</p>
+          <div class="cal">${DAY_LETTER.map((l) => `<span class="cal-dow">${l}׳</span>`).join('')}${cells.join('')}</div>`;
+      }
+
+      openPage({
+        kicker, title, progress: 2 / 3, back: () => { bk.step = 1; renderBooking(); },
+        body: `<h3 class="h-step">בחירת יום</h3>
+          <div class="seg" role="tablist" aria-label="תצוגה">
+            <button class="seg-b ${view === 'list' ? 'is-on' : ''}" data-view="list" role="tab" aria-selected="${view === 'list'}"><span data-icon="list"></span>ימים</button>
+            <button class="seg-b ${view === 'cal' ? 'is-on' : ''}" data-view="cal" role="tab" aria-selected="${view === 'cal'}"><span data-icon="calendar"></span>תאריכון</button>
+          </div>
+          <p class="seg-note">הבחירה נשמרת לפעם הבאה · אפשר לקבוע עד ${S.bookingDaysAhead} ימים קדימה</p>
+          ${inner}`,
+        after: (b) => {
+          $$('[data-view]', b).forEach((el) => el.addEventListener('click', () => { store.set('dayView', el.dataset.view); renderBooking(); }));
+          $$('[data-day]', b).forEach((el) => el.addEventListener('click', () => pick(el.dataset.day)));
+        },
+      });
+      return;
+    }
+
+    if (bk.step === 2) {
+      const d = fromKey(bk.date);
       const free = slotsFor(bk.date, svc).filter((s) => s.free);
       const groups = [['בוקר', (m) => m < 720], ['צהריים', (m) => m >= 720 && m < 960], ['ערב', (m) => m >= 960]];
       const slotsHTML = free.length ? groups.map(([g, f]) => {
         const list = free.filter((s) => f(s.min)); if (!list.length) return '';
         return `<p class="slot-group">${g}</p><div class="slots">${list.map((s) => `<button class="slot ${bk.time === s.time ? 'is-on' : ''}" data-time="${s.time}">${s.time}</button>`).join('')}</div>`;
       }).join('') : '<div class="empty">אין שעות פנויות ביום הזה</div>';
+      const rel = relDay(bk.date);
 
       openPage({
-        kicker, title, progress: 2 / 3, back: () => { bk.step = 1; renderBooking(); },
-        body: `<h3 class="h-step">מתי נוח לך?</h3>
-          <p class="cal-month">${monthLabel}</p>
-          <div class="cal">${DAY_LETTER.map((l) => `<span class="cal-dow">${l}׳</span>`).join('')}${cells.join('')}</div>
-          <p class="lbl">${relDay(bk.date)} · ${svc.name} (${svc.minutes} דק׳)</p>
+        kicker, title, progress: 2 / 3, back: () => { bk.pickTime = false; renderBooking(); },
+        body: `<h3 class="h-step">בחירת שעה</h3>
+          <button class="day-chip" data-change><b>${rel.startsWith('יום') ? `יום ${DAY_NAMES[d.getDay()]}` : rel}</b><span>${d.getDate()}/${d.getMonth() + 1}</span><small>החלפת יום</small></button>
           ${slotsHTML}`,
         after: (b) => {
-          $$('[data-day]', b).forEach((el) => el.addEventListener('click', () => { bk.date = el.dataset.day; bk.time = null; renderBooking(); $('.lbl', $('#pageBody')).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+          $('[data-change]', b).addEventListener('click', () => { bk.pickTime = false; renderBooking(); });
           $$('[data-time]', b).forEach((el) => el.addEventListener('click', () => { bk.time = el.dataset.time; bk.step = 3; renderBooking(); }));
         },
       });
@@ -280,7 +332,7 @@
     if (bk.step === 3) {
       const end = toHHMM(toMin(bk.time) + svc.minutes);
       openPage({
-        kicker, title, progress: 1, back: () => { bk.step = 2; renderBooking(); },
+        kicker, title, progress: 1, back: () => { bk.step = 2; bk.pickTime = true; renderBooking(); },
         body: `<h3 class="h-step">כמעט שם.</h3>
           <div class="receipt">
             <div class="receipt-row"><span>שירות</span><b>${svc.name}</b></div>

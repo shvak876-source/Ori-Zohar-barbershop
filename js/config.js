@@ -32,7 +32,8 @@ window.SHOP = {
   },
 
   slotMinutes: 30, // רזולוציית השעות ביומן
-  bookingDaysAhead: 21,
+  // כמה ימים קדימה אפשר לקבוע (בנוסף להיום). 3 = היום ועוד 3 ימים
+  bookingDaysAhead: 3,
 
   services: [
     { id: 'cut', name: 'תספורת', desc: 'כחצי שעה', minutes: 30, price: 70 },
