@@ -467,7 +467,9 @@
   }
 
   const links_ = {
-    waze: () => `https://waze.com/ul?q=${encodeURIComponent(S.wazeQuery)}&navigate=yes`,
+    waze: () => (S.mapLat != null && S.mapLng != null
+      ? `https://waze.com/ul?ll=${S.mapLat},${S.mapLng}&navigate=yes`
+      : `https://waze.com/ul?q=${encodeURIComponent(`${S.wazeQuery}${S.city ? ` ${S.city}` : ''}`)}&navigate=yes`),
     wa: () => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent('היי אורי, ')}`,
     tel: () => `tel:${S.phone.replace(/\D/g, '')}`,
     ig: () => `https://instagram.com/${S.instagram}`,
@@ -580,8 +582,19 @@
           <span dir="ltr">+${S.gallery.length - shown}</span></button>` : '');
     if (many) $('#galleryMore').addEventListener('click', (e) => { gal.classList.add('is-open'); e.currentTarget.remove(); });
 
-    const mq = encodeURIComponent(S.mapQuery || S.address);
-    $('#mapFrame').src = `https://maps.google.com/maps?q=${mq}&z=16&hl=iw&output=embed`;
+    const place = `${S.mapQuery || S.address}${S.city ? `, ${S.city}` : ''}`;
+    const hasCoords = S.mapLat != null && S.mapLng != null;
+    const mq = encodeURIComponent(hasCoords ? `${S.mapLat},${S.mapLng}` : place);
+    if (hasCoords || S.city) {
+      const fr = $('#mapFrame');
+      fr.src = `https://maps.google.com/maps?q=${mq}&z=${hasCoords ? 17 : 16}&hl=iw&ie=UTF8&iwloc=B&output=embed`;
+      fr.hidden = false;
+    } else {
+      const fb = $('#mapFallback');
+      fb.href = `https://www.google.com/maps/search/?api=1&query=${mq}`;
+      $('#mapFallbackAddr').textContent = S.address;
+      fb.hidden = false; paintIcons(fb);
+    }
     $('#mapAddr').textContent = S.address;
     if (S.directions) { $('#mapText').textContent = S.directions; $('#mapText').hidden = false; }
     $('#mapWaze').href = links_.waze();
@@ -594,7 +607,19 @@
   }
 
   /* ---------------- stories ---------------- */
-  const SV = { i: 0, muted: false, raf: 0, closeT: 0, held: false };
+  const SV = { i: 0, muted: false, raf: 0, closeT: 0, held: false, blobs: {}, pending: {} };
+  const saveData = () => !!(navigator.connection && navigator.connection.saveData);
+  // download a story video in the background so it starts instantly when its turn comes
+  function prefetchStory(i) {
+    const s = (S.stories || [])[i];
+    if (!s || SV.blobs[s.src] || SV.pending[s.src] || saveData()) return;
+    if (s.cover) new Image().src = s.cover;
+    SV.pending[s.src] = fetch(s.src)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+      .then((b) => { SV.blobs[s.src] = URL.createObjectURL(b); })
+      .catch(() => {})
+      .finally(() => { delete SV.pending[s.src]; });
+  }
   function renderStories() {
     const row = $('#storiesRow'); const list = S.stories || [];
     if (!list.length) {
@@ -605,7 +630,16 @@
     row.innerHTML = list.map((v, i) => `<button class="story-dot" data-story="${i}" aria-label="${esc(v.title || `סרטון ${i + 1}`)}">
         <span class="story-ring"><span class="story-face">${v.poster ? `<img src="${esc(v.poster)}" alt="" loading="lazy">` : `<video src="${esc(v.src)}#t=0.5" muted playsinline preload="metadata"></video>`}</span></span>
         <small>${esc(v.title || '')}</small></button>`).join('');
-    $$('[data-story]', row).forEach((b) => b.addEventListener('click', () => openStory(+b.dataset.story)));
+    $$('[data-story]', row).forEach((b) => {
+      b.addEventListener('click', () => openStory(+b.dataset.story));
+      b.addEventListener('pointerdown', () => prefetchStory(+b.dataset.story), { passive: true });
+    });
+    // start downloading the first stories once the row is on screen
+    const warm = () => { prefetchStory(0); prefetchStory(1); };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); warm(); } }, { rootMargin: '200px' });
+      io.observe(row);
+    } else setTimeout(warm, 3000);
   }
   function openStory(i) {
     const sv = $('#sv'); const list = S.stories;
@@ -623,7 +657,13 @@
     $$('#svBars i').forEach((bar, k) => { $('b', bar).style.width = k < i ? '100%' : '0%'; });
     $('#svTitle').textContent = list[i].title || '';
     $$('.story-dot')[i]?.classList.add('is-seen');
-    v.src = list[i].src; v.muted = SV.muted; v.currentTime = 0;
+    const cover = list[i].cover || list[i].poster || '';
+    const sv = $('#sv');
+    sv.style.backgroundImage = cover ? `url("${cover}")` : '';
+    sv.classList.add('is-loading');
+    v.poster = cover;
+    v.src = SV.blobs[list[i].src] || list[i].src; v.muted = SV.muted;
+    prefetchStory(i + 1); prefetchStory(i + 2);
     v.play().catch(() => { v.muted = SV.muted = true; paintMute(); v.play().catch(() => {}); });
     paintMute();
     cancelAnimationFrame(SV.raf);
@@ -636,12 +676,15 @@
     cancelAnimationFrame(SV.raf); v.pause(); sv.classList.remove('is-open');
     if (page.hidden && menu.hidden) document.body.classList.remove('is-locked');
     clearTimeout(SV.closeT);
-    SV.closeT = setTimeout(() => { sv.hidden = true; v.removeAttribute('src'); v.load(); }, 250);
+    SV.closeT = setTimeout(() => { sv.hidden = true; sv.classList.remove('is-loading'); v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); }, 250);
   }
   function paintMute() { const b = $('#svMute'); b.innerHTML = `<span data-icon="${SV.muted ? 'mute' : 'sound'}"></span>`; paintIcons(b); }
   {
     const v = $('#svVideo');
     v.addEventListener('ended', () => showStory(SV.i + 1));
+    v.addEventListener('playing', () => $('#sv').classList.remove('is-loading'));
+    v.addEventListener('waiting', () => $('#sv').classList.add('is-loading'));
+    v.addEventListener('error', () => $('#sv').classList.remove('is-loading'));
     $('#svNext').addEventListener('click', () => { if (SV.held) { SV.held = false; return; } showStory(SV.i + 1); });
     $('#svPrev').addEventListener('click', () => { if (SV.held) { SV.held = false; return; } showStory(SV.i - 1); });
     $('#svClose').addEventListener('click', closeStory);

@@ -15,8 +15,13 @@ window.SHOP = {
   instagram: 'ori.zohar.barber',
   address: 'רחוב הר גילה 22',
   wazeQuery: 'הר גילה 22',
-  // מה שהמפה מחפשת. כדאי להוסיף את שם העיר, למשל: 'הר גילה 22, ירושלים'
+  // העיר של המספרה. בלי עיר גוגל לא יודע איזה "הר גילה" זה, והמפה לא נטענת
+  city: '',
+  // מה שהמפה מחפשת (העיר מתווספת לבד)
   mapQuery: 'הר גילה 22',
+  // הכי מדויק: קואורדינטות מגוגל מפות (לחיצה ארוכה על המקום → המספרים למעלה). למשל mapLat: 31.7, mapLng: 35.2
+  mapLat: null,
+  mapLng: null,
   // הוראות הגעה בטקסט (חניה, כניסה, קומה). ריק = לא מוצג
   directions: '',
 
@@ -44,14 +49,14 @@ window.SHOP = {
   // כל עוד src ריק תוצג גרפיקה זמנית.
   // סטוריז: "קולקציית התספורות שלנו".
   // לשים סרטונים (mp4, צילום לאורך) בתיקייה assets/videos ולהוסיף כאן שורה לכל סרטון.
-  // poster = תמונה קטנה לעיגול (לא חובה). title = כיתוב קצר (לא חובה).
+  // poster = תמונה קטנה לעיגול. cover = פריים ראשון בגודל מלא, מוצג עד שהסרטון מתחיל (לא חובה). title = כיתוב קצר (לא חובה).
   // דוגמה: { src: 'assets/videos/fade-1.mp4', poster: '', title: 'סקין פייד' },
   stories: [
-    { src: 'assets/videos/cut-1.mp4', poster: 'assets/videos/cut-1.jpg', title: '' },
-    { src: 'assets/videos/cut-2.mp4', poster: 'assets/videos/cut-2.jpg', title: '' },
-    { src: 'assets/videos/cut-3.mp4', poster: 'assets/videos/cut-3.jpg', title: '' },
-    { src: 'assets/videos/cut-4.mp4', poster: 'assets/videos/cut-4.jpg', title: '' },
-    { src: 'assets/videos/cut-5.mp4', poster: 'assets/videos/cut-5.jpg', title: '' },
+    { src: 'assets/videos/cut-1.mp4', poster: 'assets/videos/cut-1.jpg', cover: 'assets/videos/cut-1-cover.jpg', title: '' },
+    { src: 'assets/videos/cut-2.mp4', poster: 'assets/videos/cut-2.jpg', cover: 'assets/videos/cut-2-cover.jpg', title: '' },
+    { src: 'assets/videos/cut-3.mp4', poster: 'assets/videos/cut-3.jpg', cover: 'assets/videos/cut-3-cover.jpg', title: '' },
+    { src: 'assets/videos/cut-4.mp4', poster: 'assets/videos/cut-4.jpg', cover: 'assets/videos/cut-4-cover.jpg', title: '' },
+    { src: 'assets/videos/cut-5.mp4', poster: 'assets/videos/cut-5.jpg', cover: 'assets/videos/cut-5-cover.jpg', title: '' },
   ],
 
   // כמה תמונות מוצגות לפני כפתור הפלוס

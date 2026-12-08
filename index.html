@@ -68,8 +68,13 @@
 
     <section class="sec" id="sec-map">
       <h2>איך מגיעים</h2>
-      <div class="map">
-        <iframe id="mapFrame" title="מפה: הדרך למספרה" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map" id="mapBox">
+        <iframe id="mapFrame" title="מפה: הדרך למספרה" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
+        <a class="map-fallback" id="mapFallback" target="_blank" rel="noopener" hidden>
+          <span class="map-pin" data-icon="pin"></span>
+          <b id="mapFallbackAddr"></b>
+          <small>לחצו לפתיחה במפות</small>
+        </a>
       </div>
       <div class="map-info">
         <p class="map-addr"><span data-icon="pin"></span><b id="mapAddr"></b></p>
@@ -124,7 +129,8 @@
       <button class="sv-btn" id="svMute" aria-label="קול"><span data-icon="sound"></span></button>
       <button class="sv-btn" id="svClose" aria-label="סגירה"><span data-icon="close"></span></button>
     </div>
-    <video class="sv-video" id="svVideo" playsinline preload="auto"></video>
+    <video class="sv-video" id="svVideo" playsinline webkit-playsinline preload="auto"></video>
+    <span class="sv-spin" aria-hidden="true"></span>
     <button class="sv-tap sv-prev" id="svPrev" aria-label="הקודם"></button>
     <button class="sv-tap sv-next" id="svNext" aria-label="הבא"></button>
     <button class="sv-book" id="svBook">קביעת תור</button>
